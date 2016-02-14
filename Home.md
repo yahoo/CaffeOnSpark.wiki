@@ -1,3 +1,3 @@
 Welcome to the CaffeOnSpark wiki!
 
-[API Reference](scala_doc/index.html)
+[API Reference](https://raw.githubusercontent.com/wiki/yahoo/CaffeOnSpark/scala_doc/index.html)
