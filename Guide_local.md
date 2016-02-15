@@ -1,4 +1,4 @@
-# Create CaffeOnSpark AMI on EC2 
+# Install and Execute CaffeOnSpark Locally
 
 1)  Clone the CaffeOnSpark repo
 
