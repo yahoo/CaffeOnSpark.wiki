@@ -192,8 +192,13 @@ The output will be several part files containing info such as:
 ```
 
 
+12) Shutdown Spark cluster 
 
 
+```
+${SPARK_HOME}/sbin/stop-slave.sh
+${SPARK_HOME}/sbin/stop-master.sh
+```
 
 
 
