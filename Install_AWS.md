@@ -6,9 +6,19 @@ This tutorial outlines the steps to create CaffeOnSpark AMI on AWS EC2 using a g
 
 1) Launch a Ubuntu Server 14.04 LTS (HVM) AMI with a g2.2xlarge instance in Amazon EC2.
 
+1. Go to https://eu-west-1.console.aws.amazon.com/console
+2. Select EC2
+3. Request Spot Requests
+4. Specify an AMI 
+5. Specify the spot max price
+6. Wait for instance to enter running state
+
+
+
+
 2) Setup EC2 key pair
 
-Please follow (AWS instruction)[http://docs.aws.amazon.com/cli/latest/userguide/cli-ec2-keypairs.html] to create a keyapir. Here is an example command:
+Please follow [AWS instruction](http://docs.aws.amazon.com/cli/latest/userguide/cli-ec2-keypairs.html] to create a keyapir. Here is an example command):
 
 ```
 export EC2_KEY=ec2_${USER}
@@ -51,31 +61,36 @@ source /root/.bashrc
 git clone https://github.com/yahoo/CaffeOnSpark.git --recursive
 pushd CaffeOnSpark/caffe-public/
 cp Makefile.config.example Makefile.config
-popd
 ```
 
-7) Adjust CaffeOnSpark/caffe-public/Makefile.config as needed. You may want to uncomment the following lines.
- 
+7) Adjust Makefile.config.
+
+You may want to uncomment the following lines.
 ```
 USE_CUDNN := 1
+```
+
+Make JDK include files accessible:
+```
+echo "INCLUDE_DIRS += ${JAVA_HOME}/include" >> Makefile.config
 ```
 
 8) Build CaffeOnSpark
 
 ```
-make build
-mv META-INF/native/linux64/liblmdbjni.so ${CAFFE_ON_SPARK}/caffe-distri/distribute/lib
+make proto; make -j4 -e distribute
+pushd ..
+export LD_LIBRARY_PATH="/root/CaffeOnSpark/caffe-public/distribute/lib:/root/CaffeOnSpark/caffe-distri/distribute/lib:/usr/lib64:/lib64:/usr/local/cuda-7.0/lib64"
+mvn package
+jar -xvf caffe-grid/target/caffe-grid-0.1-SNAPSHOT-jar-with-dependencies.jar META-INF/native/linux64/liblmdbjni.so
+mv META-INF/native/linux64/liblmdbjni.so caffe-distri/distribute/lib
 ```
 
 9) Adjust environment settings
 
 ```
-echo "export CAFFE_ON_SPARK = /root/CaffeOnSpark" >> /root/.bashrc
-echo "export LD_LIBRARY_PATH=/usr/local/cuda/lib64:${CAFFE_ON_SPARK}/caffe-public/distribute/lib:${CAFFE_ON_SPARK}/caffe-distri/distribute/lib" >> /root/.bashrc
-echo "export SPARK_HOME=/root/spark" >> /root/.bashrc 
-echo "export HADOOP_HOME=/root/ephemeral-hdfs" >> /root/.bashrc
-echo "export PATH=${SPARK_HOME}/bin:${HADOOP_HOME}/bin:${HADOOP_HOME}/sbin:${PATH}" >> /root/.bashrc
-
+echo "export CAFFE_ON_SPARK=/root/CaffeOnSpark" >> /root/.bashrc
+echo "export LD_LIBRARY_PATH=${LD_LIBRARY_PATH}" >> /root/.bashrc
 source /root/.bashrc
 ```
 

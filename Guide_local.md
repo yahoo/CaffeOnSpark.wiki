@@ -13,9 +13,15 @@ popd
 
 2) Adjust CaffeOnSpark/caffe-public/Makefile.config as needed
 
+Uncomment settings as needed:
 ```
 CPU_ONLY := 1  #if you havce CPU
 USE_CUDNN := 1 #if you want to use CUDNN
+```
+
+Make JDK include files accessible:
+```
+echo "INCLUDE_DIRS += ${JAVA_HOME}/include" >> CaffeOnSpark/caffe-public/Makefile.config
 ```
 
 3) Install caffe prerequists per http://caffe.berkeleyvision.org/installation.html
@@ -60,26 +66,12 @@ Start master:
 ```
 ${SPARK_HOME}/sbin/start-master.sh
 ```
-Here is an example of Spark log for the above command, which contains a Spark master URL
-```
-16/02/14 23:12:56 INFO Master: Registered signal handlers for [TERM, HUP, INT]
-16/02/14 23:12:56 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
-16/02/14 23:12:57 INFO SecurityManager: Changing view acls to: afeng
-16/02/14 23:12:57 INFO SecurityManager: Changing modify acls to: afeng
-16/02/14 23:12:57 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: Set(afeng); users with modify permissions: Set(afeng)
-16/02/14 23:12:57 INFO Utils: Successfully started service 'sparkMaster' on port 7077.
-16/02/14 23:12:57 INFO Master: Starting Spark master at spark://losewhose.corp.ne1.yahoo.com:7077
-16/02/14 23:12:57 INFO Master: Running Spark version 1.6.0
-16/02/14 23:12:57 INFO Utils: Successfully started service 'MasterUI' on port 8080.
-16/02/14 23:12:57 INFO MasterWebUI: Started MasterWebUI at http://10.90.132.60:8080
-16/02/14 23:12:57 INFO Utils: Successfully started service on port 6066.
-16/02/14 23:12:57 INFO StandaloneRestServer: Started REST server for submitting applications on port 6066
-16/02/14 23:12:58 INFO Master: I have been elected leader! New state: ALIVE
-```
+Here is an example of Spark log for the above command, which contains a Spark master URL starting with prefix "spark://".
 
-Strt one or more workers and connect them to the master via master-spark-URL (ex. spark://losewhose.corp.ne1.yahoo.com:7077).
+Strt one or more workers and connect them to the master via master-spark-URL.
 ```
 export MASTER_URL=<master-spark-URL>
+export SPARK_WORKER_INSTANCES=2 
 ${SPARK_HOME}/sbin/start-slave.sh ${MASTER_URL}
 ```
 
@@ -104,10 +96,10 @@ source: "file:///home/afeng/CaffeOnSpark/examples/mnist_train_lmdb/"
 source: "file://home/afeng/CaffeOnSpark/examples/mnist_test_lmdb/"
 ```
 
-Adjust data/lenet_memory_solver.prototxt to use CPU mode and absolte path for net prototxt.
+Adjust data/lenet_memory_solver.prototxt with appropriate mode and absolute path for net prototxt.
 ```
 net: /home/afeng/CaffeOnSpark/data/lenet_memory_train_test.prototxt
-solver_mode: CPU
+solver_mode: CPU #GPU if you use GPU nodes
 ```
 
 9) Train a DNN network using CaffeOnSpark
@@ -119,6 +111,7 @@ spark-submit --master ${MASTER_URL} \
     ${CAFFE_ON_SPARK}/caffe-grid/target/caffe-grid-0.1-SNAPSHOT-jar-with-dependencies.jar \
         -train \
         -conf ${CAFFE_ON_SPARK}/data/lenet_memory_solver.prototxt \
+	-clusterSize ${SPARK_WORKER_INSTANCES} \
         -devices 1 \
         -model file:${CAFFE_ON_SPARK}/mnist_lenet.model
 ls -l mnist_lenet.model

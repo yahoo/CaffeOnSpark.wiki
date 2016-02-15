@@ -1,8 +1,8 @@
-# Get Started CaffeOnSpark on EC2 
+# Running CaffeOnSpark on EC2 
 
 1) Setup EC2 key pair
 
-Please follow (AWS instruction)[http://docs.aws.amazon.com/cli/latest/userguide/cli-ec2-keypairs.html] to create a keyapir. Here is an example command:
+Please follow [AWS instruction](http://docs.aws.amazon.com/cli/latest/userguide/cli-ec2-keypairs.html) to create a keyapir. Here is an example command:
 
 ```
 export EC2_KEY=ec2_${USER}
@@ -14,12 +14,25 @@ chmod 600 ${EC2_PEM_FILE}
 
 The above command will create a private key file (PEM) that is accessible by you only.
 
-2) Launch a Spark cluster with an CaffeOnImage AMI.
+2) Launch a Spark cluster with 2 slaves on g2.2xlarge  nodes with an CaffeOnImage AMI.
+
+This spot request may take a while for AWS to fullfil. Please check at [AWS EC2 console](https://eu-west-1.console.aws.amazon.com/ec2/v2/home)
+
 
 ```
-export AMI_IMAGE=ami-9cd968ef
-${SPARK_HOME}/ec2/spark-ec2 --key-pair=${EC2_KEY} --identity-file=${EC2_PEM_FILE} --region=eu-west-1 --zone=eu-west-1c --ebs-vol-size=50 --instance-type=g2.2xlarge --ami=${AMI_IMAGE}  -s 2 --copy-aws-credentials --hadoop-major-version=yarn --spark-version 1.6.0 --spot-price 1.5 --no-ganglia launch caffeonspark
+export AMI_IMAGE=ami-21e15352
+${SPARK_HOME}/ec2/spark-ec2 --key-pair=${EC2_KEY} --identity-file=${EC2_PEM_FILE} \
+			    --region=eu-west-1 --zone=eu-west-1c \
+			    --ebs-vol-size=50 --instance-type=g2.2xlarge \
+			    --ami=${AMI_IMAGE}  -s 2 \
+			    --spot-price 1.0 \
+			    --copy-aws-credentials \
+			    --hadoop-major-version=yarn --spark-version 1.6.0 \
+			    --no-ganglia launch caffeonspark
 ``` 
+
+You will have a Spark master and 2 slaves launched at EC2 with ebaove script.
+
 
 3) ssh onto Spark master
 
@@ -30,13 +43,21 @@ ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -i ${EC2_PEM_FIL
 4) Install mnist dataset
 
 ```
-pushd ${CAFFE_ON_SPARK}/caffe-public
+source ~/.bashrc
+export HADOOP_HOME=/root/ephemeral-hdfs
+export SPARK_HOME=/root/spark
+export PATH=${PATH}:${HADOOP_HOME}/bin:${SPARK_HOME}/bin
+export CAFFE_ON_SPARK=/root/CaffeOnSpark
+pushd ${CAFFE_ON_SPARK}/caffe-public/
 wget https://raw.githubusercontent.com/BVLC/caffe/master/data/mnist/get_mnist.sh
 chmod +x get_mnist.sh
 ./get_mnist.sh
+mv *-idx*-ubyte data/mnist/
+sudo ln /dev/null /dev/raw1394
 examples/mnist/create_mnist.sh
-hadoop fs -put examples/mnist/mnist_train_lmdb hdfs:///projects/machine_learning/image_dataset/
-hadoop fs -put examples/mnist/mnist_test_lmdb hdfs:///projects/machine_learning/image_dataset/
+mv examples/mnist/*_lmdb ../data
+#hadoop fs -put examples/mnist/mnist_train_lmdb/data.mdb hdfs:///projects/machine_learning/image_dataset/mnist_train_lmdb/
+#hadoop fs -put examples/mnist/mnist_test_lmdb/data.mdb hdfs:///projects/machine_learning/image_dataset/mnist_test_lmdb/
 popd
 ```
 
@@ -44,16 +65,19 @@ popd
 
 ```
 pushd ${CAFFE_ON_SPARK}/data
-hadoop fs -rm hdfs:///mnist_lenet*
-spark-submit \
+export MASTER_URL=spark://ec2-52-30-42-60.eu-west-1.compute.amazonaws.com:7077
+#hadoop fs -rm hdfs:///mnist_lenet*
+spark-submit --master ${MASTER_URL}\
     --files lenet_memory_train_test.prototxt,lenet_memory_solver.prototxt \
     --num-executors 1  \
+    --conf spark.driver.extraLibraryPath="${LD_LIBRARY_PATH}" \
+    --conf spark.executorEnv.LD_LIBRARY_PATH="${LD_LIBRARY_PATH}" \
     --class com.yahoo.ml.caffe.CaffeOnSpark  \
     ${CAFFE_ON_SPARK}/caffe-grid/target/caffe-grid-0.1-SNAPSHOT-jar-with-dependencies.jar \
         -train \
         -conf lenet_memory_solver.prototxt \
         -devices 2 \
-        -model hdfs:///mnist_lenet.model
+        -model file:${CAFFE_ON_SPARK}/data/mnist_lenet.model
 hadoop fs -ls hdfs:///mnist_lenet*
 popd
 ```
@@ -94,5 +118,13 @@ spark-submit \
         -output hdfs:///lenet_features_result
 hadoop fs -cat hdfs:///lenet_features_result*
 popd
+```
+
+6) Destroy EC2 clusters
+
+```
+${SPARK_HOME}/ec2/spark-ec2 --key-pair=${EC2_KEY} --identity-file=${EC2_PEM_FILE} \
+			    --region=eu-west-1 --zone=eu-west-1c \
+			    destroy caffeonspark
 ```
 
