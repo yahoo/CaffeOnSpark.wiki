@@ -79,7 +79,8 @@ Here is an example of Spark log for the above command, which contains a Spark ma
 
 Strt one or more workers and connect them to the master via master-spark-URL (ex. spark://losewhose.corp.ne1.yahoo.com:7077).
 ```
-${SPARK_HOME}/sbin/start-slave.sh <master-spark-URL>
+export MASTER_URL=<master-spark-URL>
+${SPARK_HOME}/sbin/start-slave.sh ${MASTER_URL}
 ```
 
 Go to MasterWebUI, you should see workers alaunched with this master.
@@ -96,69 +97,99 @@ examples/mnist/create_mnist.sh
 popd
 ```
 
-Adjust data/lenet_memory_train_test.prototxt to refer local lmdb files:
+Adjust data/lenet_memory_train_test.prototxt to use absolute paths, such as.
 
 ```
-source: "file://../examples/mnist_train_lmdb/"
-source: "file://../examples/mnist_test_lmdb/"
+source: "file:///home/afeng/CaffeOnSpark/examples/mnist_train_lmdb/"
+source: "file://home/afeng/CaffeOnSpark/examples/mnist_test_lmdb/"
 ```
 
-Adjust data/lenet_memory_solver.prototxt to use CPU mode.
+Adjust data/lenet_memory_solver.prototxt to use CPU mode and absolte path for net prototxt.
 ```
+net: /home/afeng/CaffeOnSpark/data/lenet_memory_train_test.prototxt
 solver_mode: CPU
 ```
 
 9) Train a DNN network using CaffeOnSpark
 
 ```
-pushd ${CAFFE_ON_SPARK}/data
 rm -rf mnist_lenet.model
-spark-submit \
+spark-submit --master ${MASTER_URL} \
     --class com.yahoo.ml.caffe.CaffeOnSpark  \
     ${CAFFE_ON_SPARK}/caffe-grid/target/caffe-grid-0.1-SNAPSHOT-jar-with-dependencies.jar \
         -train \
-        -conf lenet_memory_solver.prototxt \
+        -conf ${CAFFE_ON_SPARK}/data/lenet_memory_solver.prototxt \
         -devices 1 \
-        -model file:mnist_lenet.model
-ls mnist_lenet.model
-popd
+        -model file:${CAFFE_ON_SPARK}/mnist_lenet.model
+ls -l mnist_lenet.model
+```
+
+Please check the Spark Worker Web UI to see the progress of training. 
+
+```
+I0215 04:45:41.444522 26306 solver.cpp:237] Iteration 0, loss = 2.45106
+I0215 04:45:41.444772 26306 solver.cpp:253]     Train net output #0: loss = 2.45106 (* 1 = 2.45106 loss)
+I0215 04:45:41.444911 26306 sgd_solver.cpp:106] Iteration 0, lr = 0.01
+I0215 04:46:10.320430 26306 solver.cpp:237] Iteration 100, loss = 0.337411
+I0215 04:46:10.320597 26306 solver.cpp:253]     Train net output #0: loss = 0.337411 (* 1 = 0.337411 loss)
+I0215 04:46:10.320667 26306 sgd_solver.cpp:106] Iteration 100, lr = 0.00992565
+I0215 04:46:37.602695 26306 solver.cpp:237] Iteration 200, loss = 0.2749
+I0215 04:46:37.602886 26306 solver.cpp:253]     Train net output #0: loss = 0.2749 (* 1 = 0.2749 loss)
+I0215 04:46:37.602932 26306 sgd_solver.cpp:106] Iteration 200, lr = 0.00985258
+I0215 04:46:59.177289 26306 solver.cpp:237] Iteration 300, loss = 0.165734
+I0215 04:46:59.177484 26306 solver.cpp:253]     Train net output #0: loss = 0.165734 (* 1 = 0.165734 loss)
+I0215 04:46:59.177533 26306 sgd_solver.cpp:106] Iteration 300, lr = 0.00978075
+I0215 04:47:27.075026 26306 solver.cpp:237] Iteration 400, loss = 0.26131
+I0215 04:47:27.075108 26306 solver.cpp:253]     Train net output #0: loss = 0.26131 (* 1 = 0.26131 loss)
+I0215 04:47:27.075125 26306 sgd_solver.cpp:106] Iteration 400, lr = 0.00971013
 ```
 
 10) Test the accuracy of trained model 
 
 ```
-pushd ${CAFFE_ON_SPARK}/data
 rm -rf lenet_accuracy_result
-spark-submit \
+spark-submit --master ${MASTER_URL} \
     --class com.yahoo.ml.caffe.CaffeOnSpark  \
       ${CAFFE_ON_SPARK}/caffe-grid/target/caffe-grid-0.1-SNAPSHOT-jar-with-dependencies.jar \
         -test \
-        -conf lenet_memory_solver.prototxt \
+        -conf ${CAFFE_ON_SPARK}/data/lenet_memory_solver.prototxt \
         -devices 1 \
-        -model file:mnist_lenet.model \
-        -output file:lenet_accuracy_result
+        -model file:${CAFFE_ON_SPARK}/mnist_lenet.model \
+        -output file:${CAFFE_ON_SPARK}/lenet_accuracy_result
 cat lenet_accuracy_result
-popd
 ```
 
 11) Use the trained model to extract features
 
 ```
-pushd ${CAFFE_ON_SPARK}/data
 rm -rf lenet_features_result
-spark-submit \
+spark-submit --master ${MASTER_URL} \
     --class com.yahoo.ml.caffe.CaffeOnSpark  \
       ${CAFFE_ON_SPARK}/caffe-grid/target/caffe-grid-0.1-SNAPSHOT-jar-with-dependencies.jar \
         -features accuracy,loss \
-        -conf lenet_memory_solver.prototxt \
+        -conf ${CAFFE_ON_SPARK}/data/lenet_memory_solver.prototxt \
         -devices 1 \
-        -model file:mnist_lenet.model \
-        -output file:lenet_features_result
-cat lenet_features_result*
-popd
+        -model file:${CAFFE_ON_SPARK}/mnist_lenet.model \
+        -output file:${CAFFE_ON_SPARK}/lenet_features_result
+cat lenet_features_result/*
 ```
 
+The output will be several part files containing info such as:
 
+```
+{"SampleID":"00000457","accuracy":[1.0],"loss":[0.014952901]}
+{"SampleID":"00000458","accuracy":[1.0],"loss":[0.014952901]}
+{"SampleID":"00000459","accuracy":[1.0],"loss":[0.014952901]}
+{"SampleID":"00000460","accuracy":[1.0],"loss":[0.014952901]}
+{"SampleID":"00000461","accuracy":[1.0],"loss":[0.014952901]}
+{"SampleID":"00005000","accuracy":[1.0],"loss":[0.014952901]}
+{"SampleID":"00000462","accuracy":[1.0],"loss":[0.014952901]}
+{"SampleID":"00005001","accuracy":[1.0],"loss":[0.014952901]}
+{"SampleID":"00000463","accuracy":[1.0],"loss":[0.014952901]}
+{"SampleID":"00000464","accuracy":[1.0],"loss":[0.014952901]}
+{"SampleID":"00005002","accuracy":[1.0],"loss":[0.014952901]}
+{"SampleID":"00005003","accuracy":[1.0],"loss":[0.014952901]}
+```
 
 
 
