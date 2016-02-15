@@ -1,0 +1,83 @@
+# Create CaffeOnSpark AMI on EC2 
+
+### Overview
+
+This tutorial outlines the steps to create CaffeOnSpark AMI on AWS EC2 using a g2.2xlarge (or g2.8xlarge) instance using Ubuntu 14.04.
+
+1) Launch a Ubuntu Server 14.04 LTS (HVM) AMI with a g2.2xlarge instance in Amazon EC2.
+
+2) Setup EC2 key pair
+
+Please follow (AWS instruction)[http://docs.aws.amazon.com/cli/latest/userguide/cli-ec2-keypairs.html] to create a keyapir. Here is an example command:
+
+```
+export EC2_KEY=ec2_${USER}
+export EC2_PEM_FILE=~/.ssh/ec2_${USER}.pem
+ec2-create-keypair -O ${AWS_ACCESS_KEY_ID} -W ${AWS_SECRET_ACCESS_KEY} --region eu-west-1 ${EC2_KEY}
+emacs ${EC2_PEM_FILE}
+chmod 600 ${EC2_PEM_FILE}
+```
+
+The above command will create a private key file (PEM) that is accessible by you only.
+
+
+3) ssh onto your instance
+
+```
+ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -i ${EC2_PEM_FILE} root@<MASTER> /Users/afeng/.ssh/andy_eu.pem root@<MASTER>
+```
+
+
+4) Install prerequisites
+
+```
+sudo apt-get update && sudo apt-get upgradepushd
+sudo apt-get install build-essential
+sudo apt-get install gcc g++ git openjdk-7-jdk
+sudo apt-get install pssh
+sudo apt-get install -y libprotobuf-dev libleveldb-dev libsnappy-dev libopencv-dev libboost-all-dev libhdf5-serial-dev protobuf-compiler gfortran libjpeg62 libfreeimage-dev libatlas-base-dev git python-dev python-pip libgoogle-glog-dev libbz2-dev libxml2-dev libxslt-dev libffi-dev libssl-dev libgflags-dev liblmdb-dev python-yaml python-numpy maven
+
+sudo easy_install pillow
+sudo ln /dev/null /dev/raw1394
+echo "export JAVA_HOME=/usr/lib/jvm/java-1.7.0-openjdk-amd64" >> ~/.bash_profile
+source /root/.bashrc
+```
+
+5) Install CUDA as explained in `https://github.com/BVLC/caffe/wiki/Install-Caffe-on-EC2-from-scratch-%28Ubuntu,-CUDA-7,-cuDNN%29`
+
+6)  Clone the CaffeOnSpark repo
+
+```
+git clone https://github.com/yahoo/CaffeOnSpark.git --recursive
+pushd CaffeOnSpark/caffe-public/
+cp Makefile.config.example Makefile.config
+popd
+```
+
+7) Adjust CaffeOnSpark/caffe-public/Makefile.config as needed. You may want to uncomment the following lines.
+ 
+```
+USE_CUDNN := 1
+```
+
+8) Build CaffeOnSpark
+
+```
+make build
+mv META-INF/native/linux64/liblmdbjni.so ${CAFFE_ON_SPARK}/caffe-distri/distribute/lib
+```
+
+9) Adjust environment settings
+
+```
+echo "export CAFFE_ON_SPARK = /root/CaffeOnSpark" >> /root/.bashrc
+echo "export LD_LIBRARY_PATH=/usr/local/cuda/lib64:${CAFFE_ON_SPARK}/caffe-public/distribute/lib:${CAFFE_ON_SPARK}/caffe-distri/distribute/lib" >> /root/.bashrc
+echo "export SPARK_HOME=/root/spark" >> /root/.bashrc 
+echo "export HADOOP_HOME=/root/ephemeral-hdfs" >> /root/.bashrc
+echo "export PATH=${SPARK_HOME}/bin:${HADOOP_HOME}/bin:${HADOOP_HOME}/sbin:${PATH}" >> /root/.bashrc
+
+source /root/.bashrc
+```
+
+10) Use Amazon EC2 console to create an AMI image from your instance: Actions -> Image -> Create Image.
+
