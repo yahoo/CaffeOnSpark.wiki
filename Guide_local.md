@@ -124,7 +124,7 @@ ls mnist_lenet.model
 popd
 ```
 
-10) Use the trained model to extract features
+10) Test the accuracy of trained model 
 
 ```
 pushd ${CAFFE_ON_SPARK}/data
