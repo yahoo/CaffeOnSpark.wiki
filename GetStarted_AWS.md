@@ -87,8 +87,7 @@ spark-submit \
     --num-executors 1  \
     --class com.yahoo.ml.caffe.CaffeOnSpark  \
       ${CAFFE_ON_SPARK}/caffe-grid/target/caffe-grid-0.1-SNAPSHOT-jar-with-dependencies.jar \
-        -features ip2 \
-        -label label \
+        -features accuracy,loss \
         -conf lenet_memory_solver.prototxt \
         -devices 2 \
         -model hdfs:///mnist_lenet.model \

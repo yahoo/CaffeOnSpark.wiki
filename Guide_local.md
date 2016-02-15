@@ -149,8 +149,7 @@ rm -rf lenet_features_result
 spark-submit \
     --class com.yahoo.ml.caffe.CaffeOnSpark  \
       ${CAFFE_ON_SPARK}/caffe-grid/target/caffe-grid-0.1-SNAPSHOT-jar-with-dependencies.jar \
-        -features ip2 \
-        -label label \
+        -features accuracy,loss \
         -conf lenet_memory_solver.prototxt \
         -devices 1 \
         -model file:mnist_lenet.model \
