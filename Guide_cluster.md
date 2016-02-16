@@ -105,7 +105,8 @@ spark-submit --master ${MASTER_URL} \
     ${CAFFE_ON_SPARK}/caffe-grid/target/caffe-grid-0.1-SNAPSHOT-jar-with-dependencies.jar \
         -train \
         -conf ${CAFFE_ON_SPARK}/data/lenet_memory_solver.prototxt \
-	-clusterSize ${SPARK_WORKER_INSTANCES} -connection ethernet \
+	-clusterSize ${SPARK_WORKER_INSTANCES} \
+	-connection ethernet \
         -devices 1 \
         -model file:${CAFFE_ON_SPARK}/mnist_lenet.model
 ls -l mnist_lenet.model

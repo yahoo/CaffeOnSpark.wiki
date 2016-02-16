@@ -20,15 +20,28 @@ This spot request may take a while for AWS to fullfil. Please check at [AWS EC2 
 
 
 ```
-export AMI_IMAGE=ami-21e15352
+export AMI_IMAGE=ami-01c67472
+echo '#cloud-config
+disable_root: false
+runcmd:
+  - source /root/.bashrc
+  - export HADOOP_HOME=/root/ephemeral-hdfs
+  - export SPARK_HOME=/root/spark
+  - export PATH=${PATH}:${HADOOP_HOME}/bin:${SPARK_HOME}/bin
+  - export CAFFE_ON_SPARK=/root/CaffeOnSpark
+  - sudo ln /dev/null /dev/raw1394' > /tmp/cloud-config.txt
 ${SPARK_HOME}/ec2/spark-ec2 --key-pair=${EC2_KEY} --identity-file=${EC2_PEM_FILE} \
 			    --region=eu-west-1 --zone=eu-west-1c \
-			    --ebs-vol-size=50 --instance-type=g2.2xlarge \
+			    --ebs-vol-size=50 \
+			    --instance-type=g2.2xlarge \
+			    --master-instance-type=m4.xlarge \
 			    --ami=${AMI_IMAGE}  -s 2 \
 			    --spot-price 1.0 \
 			    --copy-aws-credentials \
 			    --hadoop-major-version=yarn --spark-version 1.6.0 \
-			    --no-ganglia launch caffeonspark
+			    --no-ganglia \
+			    --user-data /tmp/cloud-config.txt \
+			    launch caffeonspark
 ``` 
 
 You will have a Spark master and 2 slaves launched at EC2 with ebaove script.
@@ -37,7 +50,9 @@ You will have a Spark master and 2 slaves launched at EC2 with ebaove script.
 3) ssh onto Spark master
 
 ```
-ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -i ${EC2_PEM_FILE} root@<MASTER> /Users/afeng/.ssh/andy_eu.pem root@<MASTER>
+# ex. export MASTER_HOST=ec2-52-49-119-101.eu-west-1.compute.amazonaws.com
+export MASTER_HOST=<SPARK_MASTER_HOST>
+ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -i ${EC2_PEM_FILE} root@${MASTER_HOST}
 ```
 
 4) Install mnist dataset
@@ -53,11 +68,12 @@ wget https://raw.githubusercontent.com/BVLC/caffe/master/data/mnist/get_mnist.sh
 chmod +x get_mnist.sh
 ./get_mnist.sh
 mv *-idx*-ubyte data/mnist/
-sudo ln /dev/null /dev/raw1394
 examples/mnist/create_mnist.sh
-mv examples/mnist/*_lmdb ../data
-#hadoop fs -put examples/mnist/mnist_train_lmdb/data.mdb hdfs:///projects/machine_learning/image_dataset/mnist_train_lmdb/
-#hadoop fs -put examples/mnist/mnist_test_lmdb/data.mdb hdfs:///projects/machine_learning/image_dataset/mnist_test_lmdb/
+#mv examples/mnist/*_lmdb ../data
+hadoop fs -mkdir /mnist_train_lmdb
+hadoop fs -mkdir /mnist_test_lmdb
+hadoop fs -put examples/mnist/mnist_train_lmdb/data.mdb /mnist_train_lmdb/
+hadoop fs -put examples/mnist/mnist_test_lmdb/data.mdb /mnist_test_lmdb/
 popd
 ```
 
@@ -65,11 +81,11 @@ popd
 
 ```
 pushd ${CAFFE_ON_SPARK}/data
-export MASTER_URL=spark://ec2-52-30-42-60.eu-west-1.compute.amazonaws.com:7077
-#hadoop fs -rm hdfs:///mnist_lenet*
-spark-submit --master ${MASTER_URL}\
+export MASTER_URL=spark://$(hostname):7077
+hadoop fs -rm -f /mnist_lenet*
+spark-submit --master ${MASTER_URL} \
     --files lenet_memory_train_test.prototxt,lenet_memory_solver.prototxt \
-    --num-executors 1  \
+    --num-executors 2  \
     --conf spark.driver.extraLibraryPath="${LD_LIBRARY_PATH}" \
     --conf spark.executorEnv.LD_LIBRARY_PATH="${LD_LIBRARY_PATH}" \
     --class com.yahoo.ml.caffe.CaffeOnSpark  \
@@ -77,27 +93,30 @@ spark-submit --master ${MASTER_URL}\
         -train \
         -conf lenet_memory_solver.prototxt \
         -devices 2 \
-        -model file:${CAFFE_ON_SPARK}/data/mnist_lenet.model
-hadoop fs -ls hdfs:///mnist_lenet*
+	-connection ethernet \
+        -model /mnist_lenet.model
+hadoop fs -ls /mnist_lenet*
 popd
 ```
 
 5) Test the DNN model to verify its accuracy
 
 ```
-pushd ${CAFFE_ON_SPARK}
-hadoop fs -rm hdfs:///lenet_accuracy_result
-spark-submit \
-    --files data/lenet_memory_train_test.prototxt,data/lenet_memory_solver.prototxt \
-    --num-executors 1  \
+pushd ${CAFFE_ON_SPARK}/data
+hadoop fs -rm -f /lenet_accuracy_result
+spark-submit --master ${MASTER_URL} \
+    --files lenet_memory_train_test.prototxt,lenet_memory_solver.prototxt \
+    --num-executors 2  \
+    --conf spark.driver.extraLibraryPath="${LD_LIBRARY_PATH}" \
+    --conf spark.executorEnv.LD_LIBRARY_PATH="${LD_LIBRARY_PATH}" \
     --class com.yahoo.ml.caffe.CaffeOnSpark  \
       ${CAFFE_ON_SPARK}/caffe-grid/target/caffe-grid-0.1-SNAPSHOT-jar-with-dependencies.jar \
         -test \
         -conf lenet_memory_solver.prototxt \
         -devices 2 \
-        -model hdfs:///mnist_lenet.model \
-        -output hdfs:///lenet_accuracy_result
-hadoop fs -cat hdfs:///lenet_accuracy_result*
+        -model /mnist_lenet.model \
+        -output /lenet_accuracy_result
+hadoop fs -cat /lenet_accuracy_result*
 popd
 ```
 
@@ -105,18 +124,20 @@ popd
 
 ```
 pushd ${CAFFE_ON_SPARK}
-hadoop fs -rm hdfs:///lenet_accuracy_result
-spark-submit \
-    --files data/lenet_memory_train_test.prototxt,data/lenet_memory_solver.prototxt \
-    --num-executors 1  \
+hadoop fs -rm -f /lenet_accuracy_result
+spark-submit --master ${MASTER_URL} \
+    --files lenet_memory_train_test.prototxt,lenet_memory_solver.prototxt \
+    --num-executors 2  \
+    --conf spark.driver.extraLibraryPath="${LD_LIBRARY_PATH}" \
+    --conf spark.executorEnv.LD_LIBRARY_PATH="${LD_LIBRARY_PATH}" \
     --class com.yahoo.ml.caffe.CaffeOnSpark  \
       ${CAFFE_ON_SPARK}/caffe-grid/target/caffe-grid-0.1-SNAPSHOT-jar-with-dependencies.jar \
         -features accuracy,loss \
         -conf lenet_memory_solver.prototxt \
         -devices 2 \
-        -model hdfs:///mnist_lenet.model \
-        -output hdfs:///lenet_features_result
-hadoop fs -cat hdfs:///lenet_features_result*
+        -model /mnist_lenet.model \
+        -output /lenet_features_result
+hadoop fs -cat /lenet_features_result*
 popd
 ```
 
