@@ -82,9 +82,10 @@ Go to MasterWebUI, make sure that you have the exact # of workers launched.
 ```
 export MASTER_URL=<master-spark-URL>
 export SPARK_WORKER_INSTANCES=2 
-${SPARK_HOME}/sbin/start-slave.sh -c 1 -m 3G ${MASTER_URL}
+export CORES_PER_WORKER=1 
+export TOTAL_CORES=$((${CORES_PER_WORKER}*${SPARK_WORKER_INSTANCES})) 
+${SPARK_HOME}/sbin/start-slave.sh -c $CORES_PER_WORKER -m 3G ${MASTER_URL}
 ```
-
 
 
 
@@ -95,6 +96,7 @@ If you have Infiniband interface, please use "-connection infiniband" instead.
 rm -rf ${CAFFE_ON_SPARK}/mnist_lenet.model
 spark-submit --master ${MASTER_URL} \
     --files ${CAFFE_ON_SPARK}/data/lenet_memory_solver.prototxt,${CAFFE_ON_SPARK}/data/lenet_memory_train_test.prototxt \
+    --conf spark.cores.max=${TOTAL_CORES} \
     --conf spark.driver.extraLibraryPath="${LD_LIBRARY_PATH}" \
     --conf spark.executorEnv.LD_LIBRARY_PATH="${LD_LIBRARY_PATH}" \
     --class com.yahoo.ml.caffe.CaffeOnSpark  \
@@ -110,6 +112,7 @@ ls -l ${CAFFE_ON_SPARK}/mnist_lenet.model
 rm -rf ${CAFFE_ON_SPARK}/lenet_features_result
 spark-submit --master ${MASTER_URL} \
     --files ${CAFFE_ON_SPARK}/data/lenet_memory_solver.prototxt,${CAFFE_ON_SPARK}/data/lenet_memory_train_test.prototxt \
+    --conf spark.cores.max=${TOTAL_CORES} \
     --conf spark.driver.extraLibraryPath="${LD_LIBRARY_PATH}" \
     --conf spark.executorEnv.LD_LIBRARY_PATH="${LD_LIBRARY_PATH}" \
     --class com.yahoo.ml.caffe.CaffeOnSpark  \
