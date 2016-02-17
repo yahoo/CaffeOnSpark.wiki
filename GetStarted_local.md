@@ -114,8 +114,7 @@ spark-submit --master ${MASTER_URL} \
     --conf spark.executorEnv.LD_LIBRARY_PATH="${LD_LIBRARY_PATH}" \
     --class com.yahoo.ml.caffe.CaffeOnSpark  \
       ${CAFFE_ON_SPARK}/caffe-grid/target/caffe-grid-0.1-SNAPSHOT-jar-with-dependencies.jar \
-        -features accuracy,loss \
-	-label label \ 
+        -features accuracy,loss -label label \
         -conf lenet_memory_solver.prototxt \
 	-clusterSize ${SPARK_WORKER_INSTANCES} \
         -devices 1 \
