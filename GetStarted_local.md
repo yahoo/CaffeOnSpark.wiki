@@ -1,17 +1,36 @@
 # Install and Execute CaffeOnSpark Locally
 
-1)  Clone the CaffeOnSpark repo
+1) Clone CaffeOnSpark code.
+
 
 ```
-export CAFFE_ON_SPARK=/home/${USER}/CaffeOnSpark
-pushd ${CAFFE_ON_SPARK}/..
 git clone https://github.com/yahoo/CaffeOnSpark.git --recursive
-pushd CaffeOnSpark/caffe-public/
+export CAFFE_ON_SPARK=$(pwd)/CaffeOnSpark
+```
+
+
+2) Installl Apache Hadoop 2.6 per http://hadoop.apache.org/releases.html, and 
+install Apache Spark 1.6.0 per instruction at http://spark.apache.org/downloads.html.
+
+```
+${CAFFE_ON_SPARK}/scripts/local-setup-hadoop.sh
+export HADOOP_HOME=$(pwd)/hadoop-2.6.4
+export PATH=${HADOOP_HOME}/bin:${PATH}
+${CAFFE_ON_SPARK}/scripts/local-setup-spark.sh
+export SPARK_HOME=$(pwd)/spark-1.6.0-bin-hadoop2.6
+export PATH=${SPARK_HOME}/bin:${PATH}
+```
+
+3) Install caffe prerequists per http://caffe.berkeleyvision.org/installation.html
+
+4) Create a  CaffeOnSpark/caffe-public/Makefile.config 
+
+```
+pushd ${CAFFE_ON_SPARK}/CaffeOnSpark/caffe-public/
 cp Makefile.config.example Makefile.config
+echo "INCLUDE_DIRS += ${JAVA_HOME}/include" >> CaffeOnSpark/caffe-public/Makefile.config
 popd
 ```
-
-2) Adjust CaffeOnSpark/caffe-public/Makefile.config as needed
 
 Uncomment settings as needed:
 ```
@@ -19,48 +38,21 @@ CPU_ONLY := 1  #if you havce CPU
 USE_CUDNN := 1 #if you want to use CUDNN
 ```
 
-Make JDK include files accessible:
-```
-echo "INCLUDE_DIRS += ${JAVA_HOME}/include" >> CaffeOnSpark/caffe-public/Makefile.config
-```
-
-3) Install caffe prerequists per http://caffe.berkeleyvision.org/installation.html
-
-4) Build CaffeOnSpark
+5) Build CaffeOnSpark
 
 ```
 pushd CaffeOnSpark
+export CAFFE_ON_SPARK=$(pwd)
 make build
 popd
-jar -xvf caffe-grid/target/caffe-grid-0.1-SNAPSHOT-jar-with-dependencies.jar META-INF/native/linux64/liblmdbjni.so
-mv META-INF/native/linux64/liblmdbjni.so ${CAFFE_ON_SPARK}/caffe-distri/distribute/lib
 export LD_LIBRARY_PATH=${LD_LIBRARY_PATH}:${CAFFE_ON_SPARK}/caffe-public/distribute/lib:${CAFFE_ON_SPARK}/caffe-distri/distribute/lib
 export LD_LIBRARY_PATH=${LD_LIBRARY_PATH}:/usr/local/cuda-7.0/lib64
 export LD_LIBRARY_PATH=${LD_LIBRARY_PATH}:/usr/local/mkl/lib/intel64/
-export LD_LIBRARY_PATH=${LD_LIBRARY_PATH}:/home/y/lib64:/home/y/lib64/mkl/intel64
+popd
 ```
 
-5) Installl Apache Hadoop 2.6 per http://hadoop.apache.org/releases.html
 
-```
-wget http://apache.arvixe.com/hadoop/common/hadoop-2.6.4/hadoop-2.6.4.tar.gz
-gunzip hadoop-2.6.4.tar.gz 
-tar -xvf hadoop-2.6.4.tar 
-export HADOOP_HOME=/home/${USER}/hadoop-2.6.4
-export PATH=${HADOOP_HOME}/bin:${HADOOP_HOME}/sbin:${PATH}
-```
-
-6) Install Apache Spark 1.6.0 per instruction at http://spark.apache.org/downloads.html
-
-```
-wget http://apache.arvixe.com/spark/spark-1.6.0/spark-1.6.0-bin-hadoop2.6.tgz
-gunzip spark-1.6.0-bin-hadoop2.6.tgz 
-tar -xvf spark-1.6.0-bin-hadoop2.6.tar 
-export SPARK_HOME=/home/${USER}/spark-1.6.0-bin-hadoop2.6
-export PATH=${SPARK_HOME}/bin:${PATH}
-```
-
-7) Launch Spark cluster per http://spark.apache.org/docs/latest/spark-standalone.html
+6) Launch [standalone Spark cluster](http://spark.apache.org/docs/latest/spark-standalone.html)
 
 Start master:
 ```
@@ -72,28 +64,23 @@ Strt one or more workers and connect them to the master via master-spark-URL.
 ```
 export MASTER_URL=<master-spark-URL>
 export SPARK_WORKER_INSTANCES=2 
-${SPARK_HOME}/sbin/start-slave.sh ${MASTER_URL}
+${SPARK_HOME}/sbin/start-slave.sh -c 1 -m 3G ${MASTER_URL}
 ```
 
 Go to MasterWebUI, you should see workers alaunched with this master.
 
 
-8) Install mnist dataset
+7) Install mnist dataset
 
 ```
-pushd ${CAFFE_ON_SPARK}/caffe-public
-wget https://raw.githubusercontent.com/BVLC/caffe/master/data/mnist/get_mnist.sh
-chmod +x get_mnist.sh
-./get_mnist.sh
-examples/mnist/create_mnist.sh
-popd
+${CAFFE_ON_SPARK}/scripts/setup-mnist.sh
 ```
 
 Adjust data/lenet_memory_train_test.prototxt to use absolute paths, such as.
 
 ```
-source: "file:///home/afeng/CaffeOnSpark/examples/mnist_train_lmdb/"
-source: "file://home/afeng/CaffeOnSpark/examples/mnist_test_lmdb/"
+source: "file:///home/afeng/CaffeOnSpark/data/mnist_train_lmdb/"
+source: "file://home/afeng/CaffeOnSpark/data/mnist_test_lmdb/"
 ```
 
 Adjust data/lenet_memory_solver.prototxt with appropriate mode and absolute path for net prototxt.
@@ -102,22 +89,34 @@ net: /home/afeng/CaffeOnSpark/data/lenet_memory_train_test.prototxt
 solver_mode: CPU #GPU if you use GPU nodes
 ```
 
-9) Train a DNN network using CaffeOnSpark
+8) Train a DNN network using CaffeOnSpark with 2 Spark executors with Ethernet connection.
+If you have Infiniband interface, please use "-connection infiniband" instead.
 
 ```
-rm -rf mnist_lenet.model
 spark-submit --master ${MASTER_URL} \
     --class com.yahoo.ml.caffe.CaffeOnSpark  \
     ${CAFFE_ON_SPARK}/caffe-grid/target/caffe-grid-0.1-SNAPSHOT-jar-with-dependencies.jar \
-        -train \
+        -train -test \
         -conf ${CAFFE_ON_SPARK}/data/lenet_memory_solver.prototxt \
 	-clusterSize ${SPARK_WORKER_INSTANCES} \
         -devices 1 \
-        -model file:${CAFFE_ON_SPARK}/mnist_lenet.model
-ls -l mnist_lenet.model
+	-connection ethernet \
+        -model file:${CAFFE_ON_SPARK}/mnist_lenet.model \
+        -output file:${CAFFE_ON_SPARK}/lenet_accuracy_result
+
+spark-submit --master ${MASTER_URL} \
+    --class com.yahoo.ml.caffe.CaffeOnSpark  \
+      ${CAFFE_ON_SPARK}/caffe-grid/target/caffe-grid-0.1-SNAPSHOT-jar-with-dependencies.jar \
+        -features accuracy,loss \
+	-label label \ 
+        -conf ${CAFFE_ON_SPARK}/data/lenet_memory_solver.prototxt \
+	-clusterSize ${SPARK_WORKER_INSTANCES} \
+        -devices 1 \
+        -model file:${CAFFE_ON_SPARK}/mnist_lenet.model \
+        -output file:${CAFFE_ON_SPARK}/lenet_features_result
 ```
 
-Please check the Spark Worker Web UI to see the progress of training. 
+Please check the Spark Worker Web UI to see the progress of training. You should see standard Caffe logs illustrated below.
 
 ```
 I0215 04:45:41.444522 26306 solver.cpp:237] Iteration 0, loss = 2.45106
@@ -137,39 +136,17 @@ I0215 04:47:27.075108 26306 solver.cpp:253]     Train net output #0: loss = 0.26
 I0215 04:47:27.075125 26306 sgd_solver.cpp:106] Iteration 400, lr = 0.00971013
 ```
 
-10) Test the accuracy of trained model 
+
+10) Examine the model accuracy and extracted features in JSON format. 
 
 ```
-rm -rf lenet_accuracy_result
-spark-submit --master ${MASTER_URL} \
-    --class com.yahoo.ml.caffe.CaffeOnSpark  \
-      ${CAFFE_ON_SPARK}/caffe-grid/target/caffe-grid-0.1-SNAPSHOT-jar-with-dependencies.jar \
-        -test \
-        -conf ${CAFFE_ON_SPARK}/data/lenet_memory_solver.prototxt \
-        -devices 1 \
-        -model file:${CAFFE_ON_SPARK}/mnist_lenet.model \
-        -output file:${CAFFE_ON_SPARK}/lenet_accuracy_result
-cat lenet_accuracy_result
+cat ${CAFFE_ON_SPARK}/lenet_accuracy_result
+cat ${CAFFE_ON_SPARK}/lenet_features_result/*
 ```
 
-11) Use the trained model to extract features
-
-```
-rm -rf lenet_features_result
-spark-submit --master ${MASTER_URL} \
-    --class com.yahoo.ml.caffe.CaffeOnSpark  \
-      ${CAFFE_ON_SPARK}/caffe-grid/target/caffe-grid-0.1-SNAPSHOT-jar-with-dependencies.jar \
-        -features accuracy,loss \
-        -conf ${CAFFE_ON_SPARK}/data/lenet_memory_solver.prototxt \
-        -devices 1 \
-        -model file:${CAFFE_ON_SPARK}/mnist_lenet.model \
-        -output file:${CAFFE_ON_SPARK}/lenet_features_result
-cat lenet_features_result/*
 ```
 
-The output will be several part files containing info such as:
-
-```
+...
 {"SampleID":"00000457","accuracy":[1.0],"loss":[0.014952901]}
 {"SampleID":"00000458","accuracy":[1.0],"loss":[0.014952901]}
 {"SampleID":"00000459","accuracy":[1.0],"loss":[0.014952901]}
@@ -184,14 +161,11 @@ The output will be several part files containing info such as:
 {"SampleID":"00005003","accuracy":[1.0],"loss":[0.014952901]}
 ```
 
-
-12) Shutdown Spark cluster 
-
+11) Shutdown Spark cluster 
 
 ```
 ${SPARK_HOME}/sbin/stop-slave.sh
 ${SPARK_HOME}/sbin/stop-master.sh
 ```
-
 
 

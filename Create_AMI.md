@@ -78,13 +78,10 @@ echo "INCLUDE_DIRS += ${JAVA_HOME}/include" >> Makefile.config
 8) Build CaffeOnSpark
 
 ```
-make proto; make -j4 -e distribute
 pushd ..
 export CAFFE_ON_SPARK=/root/CaffeOnSpark
 export LD_LIBRARY_PATH="${CAFFE_ON_SPARK}/caffe-public/distribute/lib:${CAFFE_ON_SPARK}/caffe-distri/distribute/lib:/usr/lib64:/lib64:/usr/local/cuda-7.0/lib64"
-mvn package
-jar -xvf caffe-grid/target/caffe-grid-0.1-SNAPSHOT-jar-with-dependencies.jar META-INF/native/linux64/liblmdbjni.so
-mv META-INF/native/linux64/liblmdbjni.so caffe-distri/distribute/lib
+make build
 ```
 
 9) Adjust environment settings
