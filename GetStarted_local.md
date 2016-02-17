@@ -46,31 +46,12 @@ export CAFFE_ON_SPARK=$(pwd)
 make build
 popd
 export LD_LIBRARY_PATH=${LD_LIBRARY_PATH}:${CAFFE_ON_SPARK}/caffe-public/distribute/lib:${CAFFE_ON_SPARK}/caffe-distri/distribute/lib
-export LD_LIBRARY_PATH=${LD_LIBRARY_PATH}:/usr/local/cuda-7.0/lib64
-export LD_LIBRARY_PATH=${LD_LIBRARY_PATH}:/usr/local/mkl/lib/intel64/
+export LD_LIBRARY_PATH=${LD_LIBRARY_PATH}:/usr/local/cuda-7.0/lib64:/usr/local/mkl/lib/intel64/
 popd
 ```
 
 
-6) Launch [standalone Spark cluster](http://spark.apache.org/docs/latest/spark-standalone.html)
-
-Start master:
-```
-${SPARK_HOME}/sbin/start-master.sh
-```
-Here is an example of Spark log for the above command, which contains a Spark master URL starting with prefix "spark://".
-
-Strt one or more workers and connect them to the master via master-spark-URL.
-```
-export MASTER_URL=<master-spark-URL>
-export SPARK_WORKER_INSTANCES=2 
-${SPARK_HOME}/sbin/start-slave.sh -c 1 -m 3G ${MASTER_URL}
-```
-
-Go to MasterWebUI, you should see workers alaunched with this master.
-
-
-7) Install mnist dataset
+6) Install mnist dataset
 
 ```
 ${CAFFE_ON_SPARK}/scripts/setup-mnist.sh
@@ -83,37 +64,64 @@ source: "file:///home/afeng/CaffeOnSpark/data/mnist_train_lmdb/"
 source: "file://home/afeng/CaffeOnSpark/data/mnist_test_lmdb/"
 ```
 
-Adjust data/lenet_memory_solver.prototxt with appropriate mode and absolute path for net prototxt.
+Adjust data/lenet_memory_solver.prototxt with appropriate mode.
 ```
-net: /home/afeng/CaffeOnSpark/data/lenet_memory_train_test.prototxt
 solver_mode: CPU #GPU if you use GPU nodes
 ```
+
+7) Launch [standalone Spark cluster](http://spark.apache.org/docs/latest/spark-standalone.html)
+
+Start master:
+```
+${SPARK_HOME}/sbin/start-master.sh
+```
+Here is an example of Spark log for the above command, which contains a Spark master URL starting with prefix "spark://".
+
+Strt one or more workers and connect them to the master via master-spark-URL.
+Go to MasterWebUI, make sure that you have the exact # of workers launched.
+```
+export MASTER_URL=<master-spark-URL>
+export SPARK_WORKER_INSTANCES=2 
+${SPARK_HOME}/sbin/start-slave.sh -c 1 -m 3G ${MASTER_URL}
+```
+
+
+
 
 8) Train a DNN network using CaffeOnSpark with 2 Spark executors with Ethernet connection.
 If you have Infiniband interface, please use "-connection infiniband" instead.
 
 ```
+rm -rf ${CAFFE_ON_SPARK}/mnist_lenet.model
 spark-submit --master ${MASTER_URL} \
+    --files ${CAFFE_ON_SPARK}/data/lenet_memory_solver.prototxt,${CAFFE_ON_SPARK}/data/lenet_memory_train_test.prototxt \
+    --conf spark.driver.extraLibraryPath="${LD_LIBRARY_PATH}" \
+    --conf spark.executorEnv.LD_LIBRARY_PATH="${LD_LIBRARY_PATH}" \
     --class com.yahoo.ml.caffe.CaffeOnSpark  \
     ${CAFFE_ON_SPARK}/caffe-grid/target/caffe-grid-0.1-SNAPSHOT-jar-with-dependencies.jar \
-        -train -test \
-        -conf ${CAFFE_ON_SPARK}/data/lenet_memory_solver.prototxt \
+        -train \
+        -conf lenet_memory_solver.prototxt \
 	-clusterSize ${SPARK_WORKER_INSTANCES} \
         -devices 1 \
 	-connection ethernet \
-        -model file:${CAFFE_ON_SPARK}/mnist_lenet.model \
-        -output file:${CAFFE_ON_SPARK}/lenet_accuracy_result
+        -model file:${CAFFE_ON_SPARK}/mnist_lenet.model
+ls -l ${CAFFE_ON_SPARK}/mnist_lenet.model
 
+rm -rf ${CAFFE_ON_SPARK}/lenet_features_result
 spark-submit --master ${MASTER_URL} \
+    --files ${CAFFE_ON_SPARK}/data/lenet_memory_solver.prototxt,${CAFFE_ON_SPARK}/data/lenet_memory_train_test.prototxt \
+    --conf spark.driver.extraLibraryPath="${LD_LIBRARY_PATH}" \
+    --conf spark.executorEnv.LD_LIBRARY_PATH="${LD_LIBRARY_PATH}" \
     --class com.yahoo.ml.caffe.CaffeOnSpark  \
       ${CAFFE_ON_SPARK}/caffe-grid/target/caffe-grid-0.1-SNAPSHOT-jar-with-dependencies.jar \
         -features accuracy,loss \
 	-label label \ 
-        -conf ${CAFFE_ON_SPARK}/data/lenet_memory_solver.prototxt \
+        -conf lenet_memory_solver.prototxt \
 	-clusterSize ${SPARK_WORKER_INSTANCES} \
         -devices 1 \
         -model file:${CAFFE_ON_SPARK}/mnist_lenet.model \
         -output file:${CAFFE_ON_SPARK}/lenet_features_result
+cat ${CAFFE_ON_SPARK}/lenet_features_result/*
 ```
 
 Please check the Spark Worker Web UI to see the progress of training. You should see standard Caffe logs illustrated below.
@@ -136,29 +144,17 @@ I0215 04:47:27.075108 26306 solver.cpp:253]     Train net output #0: loss = 0.26
 I0215 04:47:27.075125 26306 sgd_solver.cpp:106] Iteration 400, lr = 0.00971013
 ```
 
-
-10) Examine the model accuracy and extracted features in JSON format. 
-
+The feature result file should look like:
 ```
-cat ${CAFFE_ON_SPARK}/lenet_accuracy_result
-cat ${CAFFE_ON_SPARK}/lenet_features_result/*
-```
-
-```
-
-...
-{"SampleID":"00000457","accuracy":[1.0],"loss":[0.014952901]}
-{"SampleID":"00000458","accuracy":[1.0],"loss":[0.014952901]}
-{"SampleID":"00000459","accuracy":[1.0],"loss":[0.014952901]}
-{"SampleID":"00000460","accuracy":[1.0],"loss":[0.014952901]}
-{"SampleID":"00000461","accuracy":[1.0],"loss":[0.014952901]}
-{"SampleID":"00005000","accuracy":[1.0],"loss":[0.014952901]}
-{"SampleID":"00000462","accuracy":[1.0],"loss":[0.014952901]}
-{"SampleID":"00005001","accuracy":[1.0],"loss":[0.014952901]}
-{"SampleID":"00000463","accuracy":[1.0],"loss":[0.014952901]}
-{"SampleID":"00000464","accuracy":[1.0],"loss":[0.014952901]}
-{"SampleID":"00005002","accuracy":[1.0],"loss":[0.014952901]}
-{"SampleID":"00005003","accuracy":[1.0],"loss":[0.014952901]}
+{"SampleID":"00009597","accuracy":[1.0],"loss":[0.028171852],"label":[2.0]}
+{"SampleID":"00009598","accuracy":[1.0],"loss":[0.028171852],"label":[6.0]}
+{"SampleID":"00009599","accuracy":[1.0],"loss":[0.028171852],"label":[1.0]}
+{"SampleID":"00009600","accuracy":[0.97],"loss":[0.0677709],"label":[5.0]}
+{"SampleID":"00009601","accuracy":[0.97],"loss":[0.0677709],"label":[0.0]}
+{"SampleID":"00009602","accuracy":[0.97],"loss":[0.0677709],"label":[1.0]}
+{"SampleID":"00009603","accuracy":[0.97],"loss":[0.0677709],"label":[2.0]}
+{"SampleID":"00009604","accuracy":[0.97],"loss":[0.0677709],"label":[3.0]}
+{"SampleID":"00009605","accuracy":[0.97],"loss":[0.0677709],"label":[4.0]}
 ```
 
 11) Shutdown Spark cluster 
