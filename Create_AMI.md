@@ -34,7 +34,7 @@ The above command will create a private key file (PEM) that is accessible by you
 3) ssh onto your instance
 
 ```
-ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -i ${EC2_PEM_FILE} root@<MASTER> /Users/afeng/.ssh/andy_eu.pem root@<MASTER>
+ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -i ${EC2_PEM_FILE} root@<MASTER>
 ```
 
 
