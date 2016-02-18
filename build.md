@@ -1,4 +1,4 @@
-# Installation Guide
+# Build CaffeOnSpark
 
 1) Install caffe prerequists per http://caffe.berkeleyvision.org/installation.html
 
