@@ -7,10 +7,19 @@ You could check your request status at [EC2 console](https://eu-west-1.console.a
 
 
 ```
-export AMI_IMAGE=ami-198b396a
+#USE these settings for eu-west-1 region
+#export AMI_IMAGE=ami-7515a706
+#export EC2_REGION=eu-west-1
+#export EC2_ZONE=eu-west-1c
+
+#USE these settings for ap-southeast-1region
+export AMI_IMAGE=ami-b5965fd6 
+export EC2_REGION=ap-southeast-1
+export EC2_ZONE=ap-southeast-1b
+
 export SPARK_WORKER_INSTANCES=2 
 ${SPARK_HOME}/ec2/spark-ec2 --key-pair=${EC2_KEY} --identity-file=${EC2_PEM_FILE} \
-			    --region=eu-west-1 --zone=eu-west-1c \
+			    --region=${EC2_REGION} --zone=${EC2_ZONE} \
 			    --ebs-vol-size=50 \
 			    --instance-type=g2.2xlarge \
 			    --master-instance-type=m4.xlarge \
@@ -39,17 +48,22 @@ ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -i ${EC2_PEM_FIL
 3) Train a DNN model, and test using mnist dataset located at ${CAFFE_ON_SPARK}/data
 
 ```
+#For g2.4xlarge
+export CORES_PER_WORKER=8
+#For g2.8xlarge
+#export CORES_PER_WORKER=32
+
+export SPARK_WORKER_INSTANCES=2 
+export TOTAL_CORES=$((${CORES_PER_WORKER}*${SPARK_WORKER_INSTANCES}))
+
 source ~/.bashrc
 export PATH=${PATH}:${HADOOP_HOME}/bin:${SPARK_HOME}/bin
-export SPARK_WORKER_INSTANCES=2 
-#8 cores in g2.4xlarge, 32 cores in g2.8xlarge
-export CORES_PER_WORKER=8
-export TOTAL_CORES=$((${CORES_PER_WORKER}*${SPARK_WORKER_INSTANCES}))
 pushd ${CAFFE_ON_SPARK}/data
 
 hadoop fs -rm -r -f /mnist_lenet.model 
 spark-submit --master spark://$(hostname):7077 \
     --files lenet_memory_train_test.prototxt,lenet_memory_solver.prototxt \
+    --conf spark.cores.max=${TOTAL_CORES} \
     --conf spark.driver.extraLibraryPath="${LD_LIBRARY_PATH}" \
     --conf spark.executorEnv.LD_LIBRARY_PATH="${LD_LIBRARY_PATH}" \
     --class com.yahoo.ml.caffe.CaffeOnSpark  \
@@ -65,6 +79,7 @@ hadoop fs -ls /mnist_lenet*
 hadoop fs -rm -r -f /lenet_features_result
 spark-submit --master spark://$(hostname):7077 \
     --files lenet_memory_train_test.prototxt,lenet_memory_solver.prototxt \
+    --conf spark.cores.max=${TOTAL_CORES} \
     --conf spark.driver.extraLibraryPath="${LD_LIBRARY_PATH}" \
     --conf spark.executorEnv.LD_LIBRARY_PATH="${LD_LIBRARY_PATH}" \
     --class com.yahoo.ml.caffe.CaffeOnSpark  \
