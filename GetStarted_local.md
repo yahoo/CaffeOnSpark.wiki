@@ -94,6 +94,7 @@ If you have Infiniband interface, please use "-connection infiniband" instead.
 ```
 pushd ${CAFFE_ON_SPARK}/data
 rm -rf ${CAFFE_ON_SPARK}/mnist_lenet.model
+rm -rf ${CAFFE_ON_SPARK}/lenet_features_result
 spark-submit --master ${MASTER_URL} \
     --files ${CAFFE_ON_SPARK}/data/lenet_memory_solver.prototxt,${CAFFE_ON_SPARK}/data/lenet_memory_train_test.prototxt \
     --conf spark.cores.max=${TOTAL_CORES} \
@@ -102,27 +103,14 @@ spark-submit --master ${MASTER_URL} \
     --class com.yahoo.ml.caffe.CaffeOnSpark  \
     ${CAFFE_ON_SPARK}/caffe-grid/target/caffe-grid-0.1-SNAPSHOT-jar-with-dependencies.jar \
         -train \
-        -conf lenet_memory_solver.prototxt \
-	-clusterSize ${SPARK_WORKER_INSTANCES} \
-        -devices 1 \
-	-connection ethernet \
-        -model file:${CAFFE_ON_SPARK}/mnist_lenet.model
-ls -l ${CAFFE_ON_SPARK}/mnist_lenet.model
-
-rm -rf ${CAFFE_ON_SPARK}/lenet_features_result
-spark-submit --master ${MASTER_URL} \
-    --files ${CAFFE_ON_SPARK}/data/lenet_memory_solver.prototxt,${CAFFE_ON_SPARK}/data/lenet_memory_train_test.prototxt \
-    --conf spark.cores.max=${TOTAL_CORES} \
-    --conf spark.driver.extraLibraryPath="${LD_LIBRARY_PATH}" \
-    --conf spark.executorEnv.LD_LIBRARY_PATH="${LD_LIBRARY_PATH}" \
-    --class com.yahoo.ml.caffe.CaffeOnSpark  \
-      ${CAFFE_ON_SPARK}/caffe-grid/target/caffe-grid-0.1-SNAPSHOT-jar-with-dependencies.jar \
         -features accuracy,loss -label label \
         -conf lenet_memory_solver.prototxt \
 	-clusterSize ${SPARK_WORKER_INSTANCES} \
         -devices 1 \
+	-connection ethernet \
         -model file:${CAFFE_ON_SPARK}/mnist_lenet.model \
         -output file:${CAFFE_ON_SPARK}/lenet_features_result
+ls -l ${CAFFE_ON_SPARK}/mnist_lenet.model
 cat ${CAFFE_ON_SPARK}/lenet_features_result/*
 ```
 
@@ -159,7 +147,7 @@ The feature result file should look like:
 {"SampleID":"00009605","accuracy":[0.97],"loss":[0.0677709],"label":[4.0]}
 ```
 
-11) Shutdown Spark cluster 
+9) Shutdown Spark cluster 
 
 ```
 ${SPARK_HOME}/sbin/stop-slave.sh
