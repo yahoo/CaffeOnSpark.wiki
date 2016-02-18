@@ -50,7 +50,6 @@ pushd ${CAFFE_ON_SPARK}/data
 hadoop fs -rm -r -f /mnist_lenet.model 
 spark-submit --master spark://$(hostname):7077 \
     --files lenet_memory_train_test.prototxt,lenet_memory_solver.prototxt \
-    --conf spark.cores.max=${TOTAL_CORES} \
     --conf spark.driver.extraLibraryPath="${LD_LIBRARY_PATH}" \
     --conf spark.executorEnv.LD_LIBRARY_PATH="${LD_LIBRARY_PATH}" \
     --class com.yahoo.ml.caffe.CaffeOnSpark  \
@@ -66,12 +65,10 @@ hadoop fs -ls /mnist_lenet*
 hadoop fs -rm -r -f /lenet_features_result
 spark-submit --master spark://$(hostname):7077 \
     --files lenet_memory_train_test.prototxt,lenet_memory_solver.prototxt \
-    --conf spark.cores.max=${TOTAL_CORES} \
     --conf spark.driver.extraLibraryPath="${LD_LIBRARY_PATH}" \
     --conf spark.executorEnv.LD_LIBRARY_PATH="${LD_LIBRARY_PATH}" \
     --class com.yahoo.ml.caffe.CaffeOnSpark  \
     ${CAFFE_ON_SPARK}/caffe-grid/target/caffe-grid-0.1-SNAPSHOT-jar-with-dependencies.jar \
-        -train \
         -features accuracy,loss \
 	-label label \
         -conf lenet_memory_solver.prototxt \
