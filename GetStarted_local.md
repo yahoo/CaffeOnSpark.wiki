@@ -26,9 +26,9 @@ export PATH=${SPARK_HOME}/bin:${PATH}
 4) Create a  CaffeOnSpark/caffe-public/Makefile.config 
 
 ```
-pushd ${CAFFE_ON_SPARK}/CaffeOnSpark/caffe-public/
+pushd ${CAFFE_ON_SPARK}/caffe-public/
 cp Makefile.config.example Makefile.config
-echo "INCLUDE_DIRS += ${JAVA_HOME}/include" >> CaffeOnSpark/caffe-public/Makefile.config
+echo "INCLUDE_DIRS += ${JAVA_HOME}/include" >> Makefile.config
 popd
 ```
 
@@ -41,13 +41,12 @@ USE_CUDNN := 1 #if you want to use CUDNN
 5) Build CaffeOnSpark
 
 ```
-pushd CaffeOnSpark
-export CAFFE_ON_SPARK=$(pwd)
+pushd ${CAFFE_ON_SPARK}
 make build
 popd
-export LD_LIBRARY_PATH=${LD_LIBRARY_PATH}:${CAFFE_ON_SPARK}/caffe-public/distribute/lib:${CAFFE_ON_SPARK}/caffe-distri/distribute/lib
+export LD_LIBRARY_PATH=${CAFFE_ON_SPARK}/caffe-public/distribute/lib:${CAFFE_ON_SPARK}/caffe-distri/distribute/lib
 export LD_LIBRARY_PATH=${LD_LIBRARY_PATH}:/usr/local/cuda-7.0/lib64:/usr/local/mkl/lib/intel64/
-popd
+#export LD_LIBRARY_PATH=${LD_LIBRARY_PATH}:/home/y/lib64:/home/y/lib64/mkl/intel64
 ```
 
 
@@ -57,7 +56,7 @@ popd
 ${CAFFE_ON_SPARK}/scripts/setup-mnist.sh
 ```
 
-Adjust data/lenet_memory_train_test.prototxt to use absolute paths, such as.
+Adjust ${CAFFE_ON_SPARK}/data/lenet_memory_train_test.prototxt to use absolute paths, such as.
 
 ```
 source: "file:///home/afeng/CaffeOnSpark/data/mnist_train_lmdb/"
@@ -80,7 +79,7 @@ Here is an example of Spark log for the above command, which contains a Spark ma
 Strt one or more workers and connect them to the master via master-spark-URL.
 Go to MasterWebUI, make sure that you have the exact # of workers launched.
 ```
-export MASTER_URL=<master-spark-URL>
+export MASTER_URL=spark://$(hostname):7077
 export SPARK_WORKER_INSTANCES=2 
 export CORES_PER_WORKER=1 
 export TOTAL_CORES=$((${CORES_PER_WORKER}*${SPARK_WORKER_INSTANCES})) 
@@ -93,6 +92,7 @@ ${SPARK_HOME}/sbin/start-slave.sh -c $CORES_PER_WORKER -m 3G ${MASTER_URL}
 If you have Infiniband interface, please use "-connection infiniband" instead.
 
 ```
+pushd ${CAFFE_ON_SPARK}/data
 rm -rf ${CAFFE_ON_SPARK}/mnist_lenet.model
 spark-submit --master ${MASTER_URL} \
     --files ${CAFFE_ON_SPARK}/data/lenet_memory_solver.prototxt,${CAFFE_ON_SPARK}/data/lenet_memory_train_test.prototxt \
