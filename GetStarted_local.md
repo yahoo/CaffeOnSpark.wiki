@@ -1,4 +1,4 @@
-# Install and Execute CaffeOnSpark Locally
+# Running CaffeOnSpark Locally
 
 1) Clone CaffeOnSpark code.
 
