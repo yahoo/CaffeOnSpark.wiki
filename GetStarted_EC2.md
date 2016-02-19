@@ -87,7 +87,7 @@ hadoop fs -cat /lenet_features_result/*
 
 ```
 ${SPARK_HOME}/ec2/spark-ec2 --key-pair=${EC2_KEY} --identity-file=${EC2_PEM_FILE} \
-			    --region=eu-west-1 --zone=eu-west-1c \
+			    --region=${EC2_REGION} --zone=${EC2_ZONE} \
 			    destroy CaffeOnSparkDemo
 ```
 
