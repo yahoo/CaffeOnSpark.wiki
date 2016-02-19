@@ -1,5 +1,3 @@
-Welcome to the CaffeOnSpark wiki!
-
 * [Build instruction](build)
 * Get Started guides
  * [Start CaffeOnSpark on standalone cluster](GetStarted_local)
