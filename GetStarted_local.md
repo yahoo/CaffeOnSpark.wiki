@@ -60,7 +60,7 @@ Adjust ${CAFFE_ON_SPARK}/data/lenet_memory_train_test.prototxt to use absolute p
 
 ```
 source: "file:///home/afeng/CaffeOnSpark/data/mnist_train_lmdb/"
-source: "file://home/afeng/CaffeOnSpark/data/mnist_test_lmdb/"
+source: "file:///home/afeng/CaffeOnSpark/data/mnist_test_lmdb/"
 ```
 
 Adjust data/lenet_memory_solver.prototxt with appropriate mode.

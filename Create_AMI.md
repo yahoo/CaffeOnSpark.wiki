@@ -53,7 +53,7 @@ echo "export JAVA_HOME=/usr/lib/jvm/java-1.7.0-openjdk-amd64" >> ~/.bash_profile
 source /root/.bashrc
 ```
 
-5) Install CUDA as explained in `https://github.com/BVLC/caffe/wiki/Install-Caffe-on-EC2-from-scratch-%28Ubuntu,-CUDA-7,-cuDNN%29`
+5) Install CUDA as explained in [BVLC instruction](https://github.com/BVLC/caffe/wiki/Install-Caffe-on-EC2-from-scratch-%28Ubuntu,-CUDA-7,-cuDNN%29)
 
 6)  Clone the CaffeOnSpark repo
 
@@ -77,6 +77,8 @@ echo "INCLUDE_DIRS += ${JAVA_HOME}/include" >> Makefile.config
 
 8) Build CaffeOnSpark
 
+If you are building on a CPU node, please adjust /root/CaffeOnSpark/Makefile to use "mvn -DskipTests=true package" instead of "mvn package".
+
 ```
 pushd ..
 export CAFFE_ON_SPARK=/root/CaffeOnSpark
@@ -94,5 +96,20 @@ echo "export SPARK_HOME=/root/spark" >> /root/.bashrc
 echo "export PATH=${PATH}:${HADOOP_HOME}/bin:${SPARK_HOME}/bin" >> /root/.bashrc
 ```
 
-10) Use Amazon EC2 console to create an AMI image from your instance: Actions -> Image -> Create Image.
+10) Install mnist dataset
+
+```
+sudo ln /dev/null /dev/raw1394
+${CAFFE_ON_SPARK}/scripts/setup-mnist.sh
+```
+
+Adjust ${CAFFE_ON_SPARK}/data/lenet_memory_train_test.prototxt to use absolute paths.
+
+```
+source: "file:///root/CaffeOnSpark/data/mnist_train_lmdb/"
+source: "file:///root/CaffeOnSpark/data/mnist_test_lmdb/"
+```
+
+
+11) Use Amazon EC2 console to create an AMI image from your instance: Actions -> Image -> Create Image.
 
