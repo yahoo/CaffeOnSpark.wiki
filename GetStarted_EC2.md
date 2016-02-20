@@ -82,6 +82,25 @@ hadoop fs -ls /mnist_lenet*
 hadoop fs -cat /lenet_features_result/*
 ```
 
+The training will produce a model and various snapshots.
+```
+-rw-r--r--   3 root supergroup    1725052 2016-02-20 00:57 /mnist_lenet.model
+-rw-r--r--   3 root supergroup    1725052 2016-02-20 00:57 /mnist_lenet_iter_10000.caffemodel
+-rw-r--r--   3 root supergroup    1724462 2016-02-20 00:57 /mnist_lenet_iter_10000.solverstate
+-rw-r--r--   3 root supergroup    1725052 2016-02-20 00:56 /mnist_lenet_iter_5000.caffemodel
+-rw-r--r--   3 root supergroup    1724461 2016-02-20 00:56 /mnist_lenet_iter_5000.solverstate
+```
+
+The feature result file should look like:
+```
+{"SampleID":"00009945","accuracy":[1.0],"loss":[0.008374605],"label":[9.0]}
+{"SampleID":"00009946","accuracy":[1.0],"loss":[0.008374605],"label":[1.0]}
+{"SampleID":"00009947","accuracy":[1.0],"loss":[0.008374605],"label":[4.0]}
+{"SampleID":"00009948","accuracy":[1.0],"loss":[0.008374605],"label":[0.0]}
+{"SampleID":"00009949","accuracy":[1.0],"loss":[0.008374605],"label":[6.0]}
+{"SampleID":"00009950","accuracy":[1.0],"loss":[0.008374605],"label":[1.0]}
+...
+```
 
 4) Destroy EC2 clusters
 
