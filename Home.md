@@ -1,8 +1,12 @@
 * [Build instruction](build)
 * Get Started guides
  * [Start CaffeOnSpark on Amazon EC2](GetStarted_EC2) using a pre-built Amazon machine image (AMI). 
- * [Start CaffeOnSpark locally](GetStarted_local) on a Spark standalone cluster
+ * [Start CaffeOnSpark on a Hadoop YARN cluste](GetStarted_yarn) 
+ * [Start CaffeOnSpark on a Spark standalone cluster](GetStarted_local) 
 * References
  * [API Reference](http://yahoo.github.io/CaffeOnSpark/scala_doc/#com.yahoo.ml.caffe.package)
  * [CLI Reference](wiki/CLI)
-* [Create your own CaffeOnSpark AMI](Create_AMI)
+ * [Create your own CaffeOnSpark AMI](Create_AMI)
+* Blogs
+ * [CaffeOnSpark Open Sourced for Distributed Deep Learning on Big Data Clusters](http://yahoohadoop.tumblr.com/tagged/Hadoop)
+ * [Large Scale Distributed Deep Learning on Hadoop Clusters](http://yahoohadoop.tumblr.com/post/129872361846/large-scale-distributed-deep-learning-on-hadoop)
