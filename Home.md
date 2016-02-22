@@ -8,5 +8,5 @@
  * [CLI Reference](wiki/CLI)
  * [Create your own CaffeOnSpark AMI](Create_AMI)
 * Blogs
- * [CaffeOnSpark Open Sourced for Distributed Deep Learning on Big Data Clusters](http://yahoohadoop.tumblr.com/tagged/Hadoop)
+ * [CaffeOnSpark Open Sourced](http://yahoohadoop.tumblr.com/tagged/Hadoop)
  * [Large Scale Distributed Deep Learning on Hadoop Clusters](http://yahoohadoop.tumblr.com/post/129872361846/large-scale-distributed-deep-learning-on-hadoop)

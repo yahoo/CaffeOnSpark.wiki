@@ -1,4 +1,4 @@
-# Running CaffeOnSpark Locally
+# Running CaffeOnSpark on Hadoop YARN Cluster
 
 1) Clone CaffeOnSpark code.
 
@@ -8,8 +8,34 @@ git clone https://github.com/yahoo/CaffeOnSpark.git --recursive
 export CAFFE_ON_SPARK=$(pwd)/CaffeOnSpark
 ```
 
+2) Install caffe prerequists per http://caffe.berkeleyvision.org/installation.html
 
-2) Installl Apache Hadoop 2.6 per http://hadoop.apache.org/releases.html, and 
+3) Create a  CaffeOnSpark/caffe-public/Makefile.config 
+
+```
+pushd ${CAFFE_ON_SPARK}/caffe-public/
+cp Makefile.config.example Makefile.config
+echo "INCLUDE_DIRS += ${JAVA_HOME}/include" >> Makefile.config
+popd
+```
+
+Uncomment settings as needed:
+```
+CPU_ONLY := 1  #if you havce CPU
+USE_CUDNN := 1 #if you want to use CUDNN
+```
+
+4) Build CaffeOnSpark
+
+```
+pushd ${CAFFE_ON_SPARK}
+make build
+popd
+export LD_LIBRARY_PATH=${CAFFE_ON_SPARK}/caffe-public/distribute/lib:${CAFFE_ON_SPARK}/caffe-distri/distribute/lib
+export LD_LIBRARY_PATH=${LD_LIBRARY_PATH}:/usr/local/cuda-7.0/lib64:/usr/local/mkl/lib/intel64/
+```
+
+5) Installl Apache Hadoop 2.6 per http://hadoop.apache.org/releases.html, and 
 install Apache Spark 1.6.0 per instruction at http://spark.apache.org/downloads.html.
 
 ```
@@ -32,32 +58,6 @@ cat ~/.ssh/id_dsa.pub >> ~/.ssh/authorized_keys
 chmod 0600 ~/.ssh/authorized_keys
 ```
 
-3) Install caffe prerequists per http://caffe.berkeleyvision.org/installation.html
-
-4) Create a  CaffeOnSpark/caffe-public/Makefile.config 
-
-```
-pushd ${CAFFE_ON_SPARK}/caffe-public/
-cp Makefile.config.example Makefile.config
-echo "INCLUDE_DIRS += ${JAVA_HOME}/include" >> Makefile.config
-popd
-```
-
-Uncomment settings as needed:
-```
-CPU_ONLY := 1  #if you havce CPU
-USE_CUDNN := 1 #if you want to use CUDNN
-```
-
-5) Build CaffeOnSpark
-
-```
-pushd ${CAFFE_ON_SPARK}
-make build
-popd
-export LD_LIBRARY_PATH=${CAFFE_ON_SPARK}/caffe-public/distribute/lib:${CAFFE_ON_SPARK}/caffe-distri/distribute/lib
-export LD_LIBRARY_PATH=${LD_LIBRARY_PATH}:/usr/local/cuda-7.0/lib64:/usr/local/mkl/lib/intel64/
-```
 
 
 6) Start YARN cluster
