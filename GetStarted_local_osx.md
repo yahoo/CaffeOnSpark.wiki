@@ -33,7 +33,7 @@ You should see libc++ linked like:
 
 If you see some dependent libs with stdlibc++, you need to recompile the lib from source with libc++.
 
-4) Create a  CaffeOnSpark/caffe-public/Makefile.config 
+4) Create a  CaffeOnSpark/caffe-public/Makefile.config  
 Check your $JAVA_HOME is set
 ```
 pushd ${CAFFE_ON_SPARK}/caffe-public/
@@ -41,7 +41,7 @@ cp Makefile.config.example Makefile.config
 echo "INCLUDE_DIRS += ${JAVA_HOME}/include" >> Makefile.config
 popd
 ```
-Change/Specify the path in INCLUDE_DIRS and LIBRARY_DIRS to the  dependent libs as per your local installation.  
+Change/Specify the path in INCLUDE_DIRS and LIBRARY_DIRS to the  dependent libs as per your local installation.
 This is a critical step in making sure everything compiles well.
 
 Uncomment settings as needed:
