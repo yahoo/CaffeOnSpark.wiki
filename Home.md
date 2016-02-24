@@ -3,6 +3,7 @@
  * [Start CaffeOnSpark on Amazon EC2](GetStarted_EC2) using a pre-built Amazon machine image (AMI). 
  * [Start CaffeOnSpark on a Hadoop YARN cluste](GetStarted_yarn) 
  * [Start CaffeOnSpark on a Spark standalone cluster](GetStarted_local) 
+   * Mac OSX [use these steps](GetStarted_local_osx) 
 * References
  * [API Reference](http://yahoo.github.io/CaffeOnSpark/scala_doc/#com.yahoo.ml.caffe.package)
  * [CLI Reference](wiki/CLI)
