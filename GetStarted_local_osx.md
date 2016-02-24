@@ -103,6 +103,9 @@ ${SPARK_HOME}/sbin/start-slave.sh -c $CORES_PER_WORKER -m 3G ${MASTER_URL}
 8) Train a DNN network using CaffeOnSpark with 2 Spark executors with Ethernet connection.
 If you have Infiniband interface, please use "-connection infiniband" instead.
 
+Before launching CaffeOnSpark check that your hostname and other hosts you connect to are resolvable.  
+You may need to add your/peer host name in /etc/hosts.
+
 ```
 pushd ${CAFFE_ON_SPARK}/data
 rm -rf ${CAFFE_ON_SPARK}/mnist_lenet.model
