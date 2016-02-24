@@ -25,11 +25,11 @@ export PATH=${SPARK_HOME}/bin:${PATH}
    or  from http://installing-caffe-the-right-way.wikidot.com/start
 
 For CPU Mode:
-Make sure that all the dependent libraries are compiled with libc++. 
-Check this using otool.
-Eg: otool -L /usr/local/Cellar/opencv/2.4.12_2/lib/libopencv_objdetect.dylib. 
-You should see libc++ linked like:
-    /usr/lib/libc++.1.dylib (compatibility version 1.0.0, current version 120.0.0)
+Make sure that all the dependent libraries are compiled with libc++.  
+Check this using otool.  
+Eg: otool -L /usr/local/Cellar/opencv/2.4.12_2/lib/libopencv_objdetect.dylib.  
+You should see libc++ linked like:  
+/usr/lib/libc++.1.dylib (compatibility version 1.0.0, current version 120.0.0)
 
 If you see some dependent libs with stdlibc++, you need to recompile the lib from source with libc++.
 
@@ -41,14 +41,14 @@ cp Makefile.config.example Makefile.config
 echo "INCLUDE_DIRS += ${JAVA_HOME}/include" >> Makefile.config
 popd
 ```
-Change/Specify the path in INCLUDE_DIRS and LIBRARY_DIRS to the  dependent libs as per your local installation. 
+Change/Specify the path in INCLUDE_DIRS and LIBRARY_DIRS to the  dependent libs as per your local installation.  
 This is a critical step in making sure everything compiles well.
 
 Uncomment settings as needed:
 ```
 CPU_ONLY := 1  #if you havce CPU
 ```
-For CPU_ONLY, as stated above, make sure all dependent libs are compiled with libc++.
+For CPU_ONLY, as stated above, make sure all dependent libs are compiled with libc++.  
 For GPU mode on osx, we haven't tested CaffeOnSpark. It may require all libs to be compiled with stdlibc++.
 
 5) Build CaffeOnSpark
