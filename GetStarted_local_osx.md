@@ -9,7 +9,7 @@ export CAFFE_ON_SPARK=$(pwd)/CaffeOnSpark
 ```
 
 
-2) Installl Apache Hadoop 2.6 per http://hadoop.apache.org/releases.html, and 
+2) Install Apache Hadoop 2.6 per http://hadoop.apache.org/releases.html, and 
 install Apache Spark 1.6.0 per instruction at http://spark.apache.org/downloads.html.
 
 ```
@@ -46,10 +46,14 @@ This is a critical step in making sure everything compiles well.
 
 Uncomment settings as needed:
 ```
-CPU_ONLY := 1  #if you havce CPU
+CPU_ONLY := 1  #if you have CPU
 ```
 For CPU_ONLY, as stated above, make sure all dependent libs are compiled with libc++.  
-For GPU mode on osx, we haven't tested CaffeOnSpark. It may require all libs to be compiled with stdlibc++.
+For GPU mode on osx,  
+If using CUDA > 7.0 nothing special is required except comment CPU_ONLY  
+But on OS X >= 10.9 with CUDA < 7.0, you may need to compile all dependent libs with stdlibc++
+
+Comment out INFINIBAND in all cases on OSX unless you have libverbs driver for the same (not tested)
 
 5) Build CaffeOnSpark
 
@@ -60,7 +64,8 @@ popd
 export DYLD_LIBRARY_PATH=${CAFFE_ON_SPARK}/caffe-public/distribute/lib:${CAFFE_ON_SPARK}/caffe-distri/distribute/lib
 export DYLD_LIBRARY_PATH=${DYLD_LIBRARY_PATH}:/usr/local/cuda-7.0/lib64:/usr/local/mkl/lib/intel64/
 ```
-
+Please make sure to put in the right path as per your local installation for cuda libs (if you choose GPU)  
+and mkl libs if you use MKL
 
 6) Install mnist dataset
 
