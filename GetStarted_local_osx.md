@@ -113,8 +113,8 @@ rm -rf ${CAFFE_ON_SPARK}/lenet_features_result
 spark-submit --master ${MASTER_URL} \
     --files ${CAFFE_ON_SPARK}/data/lenet_memory_solver.prototxt,${CAFFE_ON_SPARK}/data/lenet_memory_train_test.prototxt \
     --conf spark.cores.max=${TOTAL_CORES} \
-    --conf spark.driver.extraLibraryPath="${LD_LIBRARY_PATH}" \
-    --conf spark.executorEnv.LD_LIBRARY_PATH="${LD_LIBRARY_PATH}" \
+    --conf spark.driver.extraLibraryPath="${DYLD_LIBRARY_PATH}" \
+    --conf spark.executorEnv.DYLD_LIBRARY_PATH="${DYLD_LIBRARY_PATH}" \
     --class com.yahoo.ml.caffe.CaffeOnSpark  \
     ${CAFFE_ON_SPARK}/caffe-grid/target/caffe-grid-0.1-SNAPSHOT-jar-with-dependencies.jar \
         -train \
