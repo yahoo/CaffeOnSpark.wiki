@@ -1,4 +1,4 @@
-* [Overview](../../blob/master/README.md)
+* [Overview](../blob/master/README.md)
 * [Build instruction](build)
 * Get Started guides
  * [Start CaffeOnSpark on Amazon EC2](GetStarted_EC2) using a pre-built Amazon machine image (AMI). 
