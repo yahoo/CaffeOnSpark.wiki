@@ -68,15 +68,19 @@ ${HADOOP_HOME}/sbin/start-dfs.sh
 ${HADOOP_HOME}/sbin/start-yarn.sh
 ```
 
-7) Install mnist dataset into its HDFS
+7) Install mnist and cifar10 dataset into its HDFS
 
 ```
-${CAFFE_ON_SPARK}/scripts/setup-mnist.sh
 hadoop fs -mkdir -p /projects/machine_learning/image_dataset
+
+${CAFFE_ON_SPARK}/scripts/setup-mnist.sh
 hadoop fs -put -f ${CAFFE_ON_SPARK}/data/mnist_*_lmdb hdfs:/projects/machine_learning/image_dataset/
+
+${CAFFE_ON_SPARK}/scripts/setup-cifar10.sh
+hadoop fs -put -f ${CAFFE_ON_SPARK}/data/cifar10_*_lmdb hdfs:/projects/machine_learning/image_dataset/
 ```
 
-Adjust data/lenet_memory_solver.prototxt with appropriate mode.
+Adjust data/lenet_memory_solver.prototxt and data/cifar10_quick_solver.prototxt with appropriate mode.
 ```
 solver_mode: CPU #GPU if you use GPU nodes
 ```
@@ -87,8 +91,8 @@ If you have Infiniband interface, please use "-connection infiniband" instead.
 ```
 export SPARK_WORKER_INSTANCES=2 
 export DEVICES=1
-hadoop fs -rm -f hdfs:///mnist_lenet.model
-hadoop fs -rm -r -f ${CAFFE_ON_SPARK}/lenet_features_result
+hadoop fs -rm -f hdfs:///mnist.model
+hadoop fs -rm -r -f ${CAFFE_ON_SPARK}/mnist_features_result
 spark-submit --master yarn --deploy-mode cluster \
     --num-executors ${SPARK_WORKER_INSTANCES} \
     --files ${CAFFE_ON_SPARK}/data/lenet_memory_solver.prototxt,${CAFFE_ON_SPARK}/data/lenet_memory_train_test.prototxt \
@@ -101,10 +105,10 @@ spark-submit --master yarn --deploy-mode cluster \
         -conf lenet_memory_solver.prototxt \
         -devices ${DEVICES} \
 	-connection ethernet \
-        -model hdfs:///mnist_lenet.model \
-        -output hdfs:///lenet_features_result
-hadoop fs -ls hdfs:///mnist_lenet.model
-hadoop fs -cat hdfs:///lenet_features_result/*
+        -model hdfs:///mnist.model \
+        -output hdfs:///mnist_features_result
+hadoop fs -ls hdfs:///mnist.model
+hadoop fs -cat hdfs:///mnist_features_result/*
 ```
 
 The training will produce a model and various snapshots.
@@ -127,6 +131,30 @@ The feature result file should look like:
 {"SampleID":"00009603","accuracy":[0.97],"loss":[0.0677709],"label":[2.0]}
 {"SampleID":"00009604","accuracy":[0.97],"loss":[0.0677709],"label":[3.0]}
 {"SampleID":"00009605","accuracy":[0.97],"loss":[0.0677709],"label":[4.0]}
+```
+
+You could run a similar steps for cifar10 datasets.
+```
+export SPARK_WORKER_INSTANCES=2 
+export DEVICES=1
+hadoop fs -rm -f hdfs:///cifar10.model
+hadoop fs -rm -r -f ${CAFFE_ON_SPARK}/cifar10_features_result
+spark-submit --master yarn --deploy-mode cluster \
+    --num-executors ${SPARK_WORKER_INSTANCES} \
+    --files ${CAFFE_ON_SPARK}/data/cifar10_quick_solver.prototxt,${CAFFE_ON_SPARK}/data/cifar10_quick_train_test.prototxt,${CAFFE_ON_SPARK}/data/mean.binaryproto \
+    --conf spark.driver.extraLibraryPath="${LD_LIBRARY_PATH}" \
+    --conf spark.executorEnv.LD_LIBRARY_PATH="${LD_LIBRARY_PATH}" \
+    --class com.yahoo.ml.caffe.CaffeOnSpark  \
+    ${CAFFE_ON_SPARK}/caffe-grid/target/caffe-grid-0.1-SNAPSHOT-jar-with-dependencies.jar \
+        -train \
+        -features accuracy,loss -label label \
+        -conf cifar10_quick_solver.prototxt \
+        -devices ${DEVICES} \
+	-connection ethernet \
+        -model hdfs:///cifar10.model \
+        -output hdfs:///cifar10_features_result
+hadoop fs -ls hdfs:///cifar10.model
+hadoop fs -cat hdfs:///cifar10_features_result/*
 ```
 
 9) Shutdown YARN cluster 
