@@ -101,13 +101,16 @@ echo "export PATH=${PATH}:${HADOOP_HOME}/bin:${SPARK_HOME}/bin" >> /root/.bashrc
 ```
 sudo ln /dev/null /dev/raw1394
 ${CAFFE_ON_SPARK}/scripts/setup-mnist.sh
+${CAFFE_ON_SPARK}/scripts/setup-cifar10.sh
 ```
 
-Adjust ${CAFFE_ON_SPARK}/data/lenet_memory_train_test.prototxt to use absolute paths.
+Adjust ${CAFFE_ON_SPARK}/data/lenet_memory_train_test.prototxt, and cifar10_quick_train_test.prototxt to use absolute paths.
 
 ```
 source: "file:///root/CaffeOnSpark/data/mnist_train_lmdb/"
 source: "file:///root/CaffeOnSpark/data/mnist_test_lmdb/"
+source: "file:///root/CaffeOnSpark/data/cifar10_train_lmdb/"
+source: "file:///root/CaffeOnSpark/data/cifar10_test_lmdb/"
 ```
 
 

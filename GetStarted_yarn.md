@@ -137,7 +137,7 @@ You could run a similar steps for cifar10 datasets.
 ```
 export SPARK_WORKER_INSTANCES=2 
 export DEVICES=1
-hadoop fs -rm -f hdfs:///cifar10.model
+hadoop fs -rm -f hdfs:///cifar10.model.h5
 hadoop fs -rm -r -f ${CAFFE_ON_SPARK}/cifar10_features_result
 spark-submit --master yarn --deploy-mode cluster \
     --num-executors ${SPARK_WORKER_INSTANCES} \
@@ -151,9 +151,9 @@ spark-submit --master yarn --deploy-mode cluster \
         -conf cifar10_quick_solver.prototxt \
         -devices ${DEVICES} \
 	-connection ethernet \
-        -model hdfs:///cifar10.model \
+        -model hdfs:///cifar10.model.h5 \
         -output hdfs:///cifar10_features_result
-hadoop fs -ls hdfs:///cifar10.model
+hadoop fs -ls hdfs:///cifar10.model.h5
 hadoop fs -cat hdfs:///cifar10_features_result/*
 ```
 

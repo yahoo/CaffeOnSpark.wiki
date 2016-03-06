@@ -9,7 +9,7 @@ and current spot price at https://aws.amazon.com/ec2/spot/pricing/.
 
 Region: Europe           | Region: Asia Pacific
 -------------------------|--------------------
-`export AMI_IMAGE=ami-6fb00d1c` | `export AMI_IMAGE=ami-c6c30aa5`
+`export AMI_IMAGE=ami-6373ca10` | `export AMI_IMAGE=ami-1f1ad27c`
 `export EC2_REGION=eu-west-1`   | `export EC2_REGION=ap-southeast-1` 
 `export EC2_ZONE=eu-west-1c`    | `export EC2_ZONE=ap-southeast-1b`
 
@@ -61,8 +61,8 @@ source ~/.bashrc
 export PATH=${PATH}:${HADOOP_HOME}/bin:${SPARK_HOME}/bin
 pushd ${CAFFE_ON_SPARK}/data
 
-hadoop fs -rm -r -f /mnist_lenet.model 
-hadoop fs -rm -r -f /lenet_features_result
+hadoop fs -rm -r -f /mnist.model 
+hadoop fs -rm -r -f /mnist_features_result
 spark-submit --master spark://$(hostname):7077 \
     --files lenet_memory_train_test.prototxt,lenet_memory_solver.prototxt \
     --conf spark.cores.max=${TOTAL_CORES} \
@@ -76,10 +76,10 @@ spark-submit --master spark://$(hostname):7077 \
 	-clusterSize ${SPARK_WORKER_INSTANCES} \
         -devices ${DEVICES} \
 	-connection ethernet \
-        -model /mnist_lenet.model \
-	-output /lenet_features_result
-hadoop fs -ls /mnist_lenet*
-hadoop fs -cat /lenet_features_result/*
+        -model /mnist.model \
+	-output /mnist_features_result
+hadoop fs -ls /mnist*
+hadoop fs -cat /mnist_features_result/*
 ```
 
 The training will produce a model and various snapshots.
@@ -100,6 +100,28 @@ The feature result file should look like:
 {"SampleID":"00009949","accuracy":[1.0],"loss":[0.008374605],"label":[6.0]}
 {"SampleID":"00009950","accuracy":[1.0],"loss":[0.008374605],"label":[1.0]}
 ...
+```
+
+You could run a similar steps for cifar10 datasets.
+```
+hadoop fs -rm -f /cifar10.model.h5 /cifar10_features_result
+spark-submit --master spark://$(hostname):7077 \
+    --files cifar10_quick_solver.prototxt,cifar10_quick_train_test.prototxt,mean.binaryproto \
+    --conf spark.cores.max=${TOTAL_CORES} \
+    --conf spark.driver.extraLibraryPath="${LD_LIBRARY_PATH}" \
+    --conf spark.executorEnv.LD_LIBRARY_PATH="${LD_LIBRARY_PATH}" \
+    --class com.yahoo.ml.caffe.CaffeOnSpark  \
+    ${CAFFE_ON_SPARK}/caffe-grid/target/caffe-grid-0.1-SNAPSHOT-jar-with-dependencies.jar \
+        -train \
+        -test \
+        -conf cifar10_quick_solver.prototxt \
+	-clusterSize ${SPARK_WORKER_INSTANCES} \
+        -devices ${DEVICES} \
+	-connection ethernet \
+        -model /cifar10.model.h5 \
+	-output /cifar10_features_result
+hadoop fs -ls /cifar10.model.h5
+hadoop fs -cat /cifar10_features_result
 ```
 
 4) Destroy EC2 clusters
