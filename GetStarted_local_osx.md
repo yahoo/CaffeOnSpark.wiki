@@ -58,11 +58,11 @@ Comment out INFINIBAND in all cases on OSX unless you have libverbs driver for t
 5) Build CaffeOnSpark
 
 ```
+export DYLD_LIBRARY_PATH=${CAFFE_ON_SPARK}/caffe-public/distribute/lib:${CAFFE_ON_SPARK}/caffe-distri/distribute/lib
+export DYLD_LIBRARY_PATH=${DYLD_LIBRARY_PATH}:/usr/local/cuda/lib:/usr/local/mkl/lib/intel64/
 pushd ${CAFFE_ON_SPARK}
 make buildosx
 popd
-export DYLD_LIBRARY_PATH=${CAFFE_ON_SPARK}/caffe-public/distribute/lib:${CAFFE_ON_SPARK}/caffe-distri/distribute/lib
-export DYLD_LIBRARY_PATH=${DYLD_LIBRARY_PATH}:/usr/local/cuda-7.0/lib64:/usr/local/mkl/lib/intel64/
 ```
 Please make sure to put in the right path as per your local installation for cuda libs (if you choose GPU)  
 and mkl libs if you use MKL
