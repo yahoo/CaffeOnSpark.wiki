@@ -153,4 +153,100 @@ ${SPARK_HOME}/sbin/stop-slave.sh
 ${SPARK_HOME}/sbin/stop-master.sh
 ```
 
+10) Python Apis for CaffeOnSpark
+###### Setup your Python environment on gateway, if not already installed
+```
+export IPYTHON_ROOT=~/Python2.7.10 #Change this directory to install elsewhere.
+curl -O https://www.python.org/ftp/python/2.7.10/Python-2.7.10.tgz
+tar -xvf Python-2.7.10.tgz
+rm Python-2.7.10.tgz
+pushd Python-2.7.10 >/dev/null
+./configure --prefix="${IPYTHON_ROOT}"
+make
+make install
+popd >/dev/null
+rm -rf Python-2.7.10
+pushd "${IPYTHON_ROOT}" >/dev/null
+curl -O https://bootstrap.pypa.io/get-pip.py
+bin/python get-pip.py
+rm get-pip.py
+bin/pip install "ipython[notebook]"
+bin/pip install numpy
+bin/pip install matplotlib
+bin/pip install pandas
+bin/pip install p4j
+zip -r Python.zip *
+popd >/dev/null
+pushd "${IPYTHON_ROOT}/.." >/dev/null
+export PATH="${IPYTHON_ROOT}/bin:\${PATH}"
+```
+##### Submit Python Script
 
+```
+export IPYTHON_ROOT=~/Python2.7.10
+export PYSPARK_PYTHON=${IPYTHON_ROOT}/bin/python
+export PYTHONPATH=${CAFFE_ON_SPARK}/caffe-grid/target/caffeonsparkpythonapi.zip:${SPARK_HOME}/python/lib/pyspark.zip
+export PATH=${SPARK_HOME}/bin:${IPYTHON_ROOT}/bin/:$PATH
+export QUEUE=default
+pushd ${CAFFE_ON_SPARK}/data/
+unzip ${CAFFE_ON_SPARK}/caffe-grid/target/caffeonsparkpythonapi.zip
+spark-submit  --master local  --driver-library-path "${CAFFE_ON_SPARK}/caffe-grid/target/caffe-grid-0.1-SNAPSHOT-jar-with-dependencies.jar" \
+--driver-class-path "${CAFFE_ON_SPARK}/caffe-grid/target/caffe-grid-0.1-SNAPSHOT-jar-with-dependencies.jar" --executor-memory 38g --executor-cores 1 \
+--conf spark.cores.max=1  --conf spark.driver.extraLibraryPath="${DYLD_LIBRARY_PATH}" --conf spark.executorEnv.DYLD_LIBRARY_PATH="${DYLD_LIBRARY_PATH}" \
+--py-files ${CAFFE_ON_SPARK}/caffe-grid/target/caffeonsparkpythonapi.zip \
+--conf spark.pythonargs="-conf lenet_dataframe_solver.prototxt -model file:///lenet.model -features accuracy,ip1,ip2 -label label -output file:///output -devices 1 -outputFormat json" \
+examples/MultiClassLogisticRegression.py
+```
+##### Launch Python Interactive Shell
+
+```
+export IPYTHON_ROOT=~/Python2.7.10
+export PYSPARK_PYTHON=${IPYTHON_ROOT}/bin/python
+export PYTHONPATH=${CAFFE_ON_SPARK}/caffe-grid/target/caffeonsparkpythonapi.zip:${SPARK_HOME}/python/lib/pyspark.zip
+export PATH=${SPARK_HOME}/bin:${IPYTHON_ROOT}/bin/:$PATH
+export QUEUE=default
+pushd ${CAFFE_ON_SPARK}/data/
+unzip ${CAFFE_ON_SPARK}/caffe-grid/target/caffeonsparkpythonapi.zip
+IPYTHON=1 pyspark  --master local  --driver-library-path "${CAFFE_ON_SPARK}/caffe-grid/target/caffe-grid-0.1-SNAPSHOT-jar-with-dependencies.jar" \
+--driver-class-path "${CAFFE_ON_SPARK}/caffe-grid/target/caffe-grid-0.1-SNAPSHOT-jar-with-dependencies.jar" --executor-memory 38g --executor-cores 1 \
+--conf spark.cores.max=1  --conf spark.driver.extraLibraryPath="${DYLD_LIBRARY_PATH}" --conf spark.executorEnv.DYLD_LIBRARY_PATH="${DYLD_LIBRARY_PATH}" \
+--py-files ${CAFFE_ON_SPARK}/caffe-grid/target/caffeonsparkpythonapi.zip \
+--conf spark.pythonargs="-conf lenet_dataframe_solver.prototxt -model file:///lenet.model -features accuracy,ip1,ip2 -label label -output file:///output -devices 1 -outputFormat json"
+
+```
+##### Run examples
+Checkout the url displayed. From there you can create your own notebook. Also, checkout the example notebook in:
+   caffe-grid/src/main/python/examples/DLDemo.ipynb
+
+You can also run simple LogisticRegression on the shell prompt from examples/MultiClassLogisticRegression.py.
+You should omit the creating the spark and sql context and so should ignore the following lines in examples/MultiClassLogisticRegression.py
+```
+#sc = SparkContext(conf)
+#sqlContext = SQLContext(sc)
+```
+Instead you should register the context as below and use the rest of the script:
+```
+from RegisterContext import registerContext
+from RegisterContext import registerSQLContext
+registerContext(sc)
+registerSQLContext(sqlContext)
+conf = SparkConf()
+cos=CaffeOnSpark(sc,sqlContext)
+```
+##### Launch IPythonNotebook
+```
+export IPYTHON_OPTS="notebook --no-browser --ip=`hostname`"
+export IPYTHON_ROOT=~/Python2.7.10
+export PYSPARK_PYTHON=${IPYTHON_ROOT}/bin/python
+export PYTHONPATH=${CAFFE_ON_SPARK}/caffe-grid/target/caffeonsparkpythonapi.zip:${SPARK_HOME}/python/lib/pyspark.zip
+export PATH=${SPARK_HOME}/bin:${IPYTHON_ROOT}/bin/:$PATH
+export QUEUE=default
+pushd ${CAFFE_ON_SPARK}/data/
+unzip ${CAFFE_ON_SPARK}/caffe-grid/target/caffeonsparkpythonapi.zip
+IPYTHON=1 pyspark  --master local  --driver-library-path "${CAFFE_ON_SPARK}/caffe-grid/target/caffe-grid-0.1-SNAPSHOT-jar-with-dependencies.jar" \
+--driver-class-path "${CAFFE_ON_SPARK}/caffe-grid/target/caffe-grid-0.1-SNAPSHOT-jar-with-dependencies.jar" --executor-memory 38g --executor-cores 1 \
+--conf spark.cores.max=1  --conf spark.driver.extraLibraryPath="${DYLD_LIBRARY_PATH}" --conf spark.executorEnv.DYLD_LIBRARY_PATH="${DYLD_LIBRARY_PATH}" \
+--py-files ${CAFFE_ON_SPARK}/caffe-grid/target/caffeonsparkpythonapi.zip \
+--conf spark.pythonargs="-conf lenet_dataframe_solver.prototxt -model file:///lenet.model -features accuracy,ip1,ip2 -label label -output file:///output -devices 1 -outputFormat json"
+
+```
