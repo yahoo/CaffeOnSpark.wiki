@@ -9,7 +9,7 @@ and current spot price at https://aws.amazon.com/ec2/spot/pricing/.
 
 Region: Europe           | Region: Asia Pacific
 -------------------------|--------------------
-`export AMI_IMAGE=ami-6373ca10` | `export AMI_IMAGE=ami-1f1ad27c`
+`export AMI_IMAGE=ami-790c8b0a` | `export AMI_IMAGE=ami-67f83204`
 `export EC2_REGION=eu-west-1`   | `export EC2_REGION=ap-southeast-1` 
 `export EC2_ZONE=eu-west-1c`    | `export EC2_ZONE=ap-southeast-1b`
 
