@@ -215,8 +215,9 @@ spark-submit  --master local  --driver-library-path "${CAFFE_ON_SPARK}/caffe-gri
 --driver-class-path "${CAFFE_ON_SPARK}/caffe-grid/target/caffe-grid-0.1-SNAPSHOT-jar-with-dependencies.jar" --executor-memory 38g --executor-cores 1 \
 --conf spark.cores.max=1  --conf spark.driver.extraLibraryPath="${DYLD_LIBRARY_PATH}" --conf spark.executorEnv.DYLD_LIBRARY_PATH="${DYLD_LIBRARY_PATH}" \
 --py-files ${CAFFE_ON_SPARK}/caffe-grid/target/caffeonsparkpythonapi.zip \
---conf spark.pythonargs="-conf lenet_dataframe_solver.prototxt -model file:///lenet.model -features accuracy,ip1,ip2 -label label -output file:///output -devices 1 -outputFormat json" \
-examples/MultiClassLogisticRegression.py
+--files ${CAFFE_ON_SPARK}/data/caffe/_caffe.so \
+--conf spark.pythonargs="-conf lenet_dataframe_solver.prototxt -model file:///tmp/lenet.model -features accuracy,ip1,ip2 -label label -output file:///tmp/output -devices 1 -outputFormat json" \
+examples/MultiClassLogisticRegression.py 
 ```
 ##### Launch Python Interactive Shell
 
@@ -232,7 +233,8 @@ IPYTHON=1 pyspark  --master local  --driver-library-path "${CAFFE_ON_SPARK}/caff
 --driver-class-path "${CAFFE_ON_SPARK}/caffe-grid/target/caffe-grid-0.1-SNAPSHOT-jar-with-dependencies.jar" --executor-memory 38g --executor-cores 1 \
 --conf spark.cores.max=1  --conf spark.driver.extraLibraryPath="${DYLD_LIBRARY_PATH}" --conf spark.executorEnv.DYLD_LIBRARY_PATH="${DYLD_LIBRARY_PATH}" \
 --py-files ${CAFFE_ON_SPARK}/caffe-grid/target/caffeonsparkpythonapi.zip \
---conf spark.pythonargs="-conf lenet_dataframe_solver.prototxt -model file:///lenet.model -features accuracy,ip1,ip2 -label label -output file:///output -devices 1 -outputFormat json"
+--files ${CAFFE_ON_SPARK}/data/caffe/_caffe.so \
+--conf spark.pythonargs="-conf lenet_dataframe_solver.prototxt -model file:///tmp/lenet.model -features accuracy,ip1,ip2 -label label -output file:///tmp/output -devices 1 -outputFormat json"
 
 ```
 ##### Run examples
@@ -268,6 +270,7 @@ IPYTHON=1 pyspark  --master local  --driver-library-path "${CAFFE_ON_SPARK}/caff
 --driver-class-path "${CAFFE_ON_SPARK}/caffe-grid/target/caffe-grid-0.1-SNAPSHOT-jar-with-dependencies.jar" --executor-memory 38g --executor-cores 1 \
 --conf spark.cores.max=1  --conf spark.driver.extraLibraryPath="${DYLD_LIBRARY_PATH}" --conf spark.executorEnv.DYLD_LIBRARY_PATH="${DYLD_LIBRARY_PATH}" \
 --py-files ${CAFFE_ON_SPARK}/caffe-grid/target/caffeonsparkpythonapi.zip \
---conf spark.pythonargs="-conf lenet_dataframe_solver.prototxt -model file:///lenet.model -features accuracy,ip1,ip2 -label label -output file:///output -devices 1 -outputFormat json"
+--files ${CAFFE_ON_SPARK}/data/caffe/_caffe.so \
+--conf spark.pythonargs="-conf lenet_dataframe_solver.prototxt -model file:///tmp/lenet.model -features accuracy,ip1,ip2 -label label -output file:///tmp/output -devices 1 -outputFormat json"
 
 ```
