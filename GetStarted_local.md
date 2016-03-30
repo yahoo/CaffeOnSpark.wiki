@@ -194,6 +194,7 @@ spark-submit  --master local  --driver-library-path "${CAFFE_ON_SPARK}/caffe-gri
 --driver-class-path "${CAFFE_ON_SPARK}/caffe-grid/target/caffe-grid-0.1-SNAPSHOT-jar-with-dependencies.jar" --executor-memory 38g --executor-cores 1 \
 --conf spark.cores.max=1  --conf spark.driver.extraLibraryPath="${DYLD_LIBRARY_PATH}" --conf spark.executorEnv.DYLD_LIBRARY_PATH="${DYLD_LIBRARY_PATH}" \
 --py-files ${CAFFE_ON_SPARK}/caffe-grid/target/caffeonsparkpythonapi.zip \
+--files ${CAFFE_ON_SPARK}/data/caffe/_caffe.so \
 --conf spark.pythonargs="-conf lenet_dataframe_solver.prototxt -model file:///lenet.model -features accuracy,ip1,ip2 -label label -output file:///output -devices 1 -outputFormat json" \
 examples/MultiClassLogisticRegression.py
 ```
@@ -211,6 +212,7 @@ IPYTHON=1 pyspark  --master local  --driver-library-path "${CAFFE_ON_SPARK}/caff
 --driver-class-path "${CAFFE_ON_SPARK}/caffe-grid/target/caffe-grid-0.1-SNAPSHOT-jar-with-dependencies.jar" --executor-memory 38g --executor-cores 1 \
 --conf spark.cores.max=1  --conf spark.driver.extraLibraryPath="${DYLD_LIBRARY_PATH}" --conf spark.executorEnv.DYLD_LIBRARY_PATH="${DYLD_LIBRARY_PATH}" \
 --py-files ${CAFFE_ON_SPARK}/caffe-grid/target/caffeonsparkpythonapi.zip \
+--files ${CAFFE_ON_SPARK}/data/caffe/_caffe.so \
 --conf spark.pythonargs="-conf lenet_dataframe_solver.prototxt -model file:///lenet.model -features accuracy,ip1,ip2 -label label -output file:///output -devices 1 -outputFormat json"
 
 ```
@@ -221,7 +223,7 @@ Checkout the url displayed. From there you can create your own notebook. Also, c
 You can also run simple LogisticRegression on the shell prompt from examples/MultiClassLogisticRegression.py.
 You should omit the creating the spark and sql context and so should ignore the following lines in examples/MultiClassLogisticRegression.py
 ```
-#sc = SparkContext(conf)
+#sc = SparkContext(conf=conf)
 #sqlContext = SQLContext(sc)
 ```
 Instead you should register the context as below and use the rest of the script:
@@ -247,6 +249,7 @@ IPYTHON=1 pyspark  --master local  --driver-library-path "${CAFFE_ON_SPARK}/caff
 --driver-class-path "${CAFFE_ON_SPARK}/caffe-grid/target/caffe-grid-0.1-SNAPSHOT-jar-with-dependencies.jar" --executor-memory 38g --executor-cores 1 \
 --conf spark.cores.max=1  --conf spark.driver.extraLibraryPath="${DYLD_LIBRARY_PATH}" --conf spark.executorEnv.DYLD_LIBRARY_PATH="${DYLD_LIBRARY_PATH}" \
 --py-files ${CAFFE_ON_SPARK}/caffe-grid/target/caffeonsparkpythonapi.zip \
+--files ${CAFFE_ON_SPARK}/data/caffe/_caffe.so \
 --conf spark.pythonargs="-conf lenet_dataframe_solver.prototxt -model file:///lenet.model -features accuracy,ip1,ip2 -label label -output file:///output -devices 1 -outputFormat json"
 
 ```
