@@ -187,7 +187,6 @@ export IPYTHON_ROOT=~/Python2.7.10
 export PYSPARK_PYTHON=${IPYTHON_ROOT}/bin/python
 export PYTHONPATH=${CAFFE_ON_SPARK}/caffe-grid/target/caffeonsparkpythonapi.zip:${SPARK_HOME}/python/lib/pyspark.zip
 export PATH=${SPARK_HOME}/bin:${IPYTHON_ROOT}/bin/:$PATH
-export QUEUE=default
 pushd ${CAFFE_ON_SPARK}/data/
 unzip ${CAFFE_ON_SPARK}/caffe-grid/target/caffeonsparkpythonapi.zip
 spark-submit  --master local  --driver-library-path "${CAFFE_ON_SPARK}/caffe-grid/target/caffe-grid-0.1-SNAPSHOT-jar-with-dependencies.jar" \
@@ -205,7 +204,6 @@ export IPYTHON_ROOT=~/Python2.7.10
 export PYSPARK_PYTHON=${IPYTHON_ROOT}/bin/python
 export PYTHONPATH=${CAFFE_ON_SPARK}/caffe-grid/target/caffeonsparkpythonapi.zip:${SPARK_HOME}/python/lib/pyspark.zip
 export PATH=${SPARK_HOME}/bin:${IPYTHON_ROOT}/bin/:$PATH
-export QUEUE=default
 pushd ${CAFFE_ON_SPARK}/data/
 unzip ${CAFFE_ON_SPARK}/caffe-grid/target/caffeonsparkpythonapi.zip
 IPYTHON=1 pyspark  --master local  --driver-library-path "${CAFFE_ON_SPARK}/caffe-grid/target/caffe-grid-0.1-SNAPSHOT-jar-with-dependencies.jar" \
@@ -242,7 +240,6 @@ export IPYTHON_ROOT=~/Python2.7.10
 export PYSPARK_PYTHON=${IPYTHON_ROOT}/bin/python
 export PYTHONPATH=${CAFFE_ON_SPARK}/caffe-grid/target/caffeonsparkpythonapi.zip:${SPARK_HOME}/python/lib/pyspark.zip
 export PATH=${SPARK_HOME}/bin:${IPYTHON_ROOT}/bin/:$PATH
-export QUEUE=default
 pushd ${CAFFE_ON_SPARK}/data/
 unzip ${CAFFE_ON_SPARK}/caffe-grid/target/caffeonsparkpythonapi.zip
 IPYTHON=1 pyspark  --master local  --driver-library-path "${CAFFE_ON_SPARK}/caffe-grid/target/caffe-grid-0.1-SNAPSHOT-jar-with-dependencies.jar" \
