@@ -1,6 +1,45 @@
 # Python for CaffeOnSpark
-
-##### Setup your Python environment, if not already installed
+Before you begin, make sure you have exported or set the environment variables required for caffeonspark in the GetStarted guides (GetStarted_local_osx) or (GetStarted_local) or (GetStarted_yarn)
+##### Setup your Python environment
+You could install Python like given in section "Fresh python install" below or use the installation already in your machine. These are the dependent python module required in your Python installation.
+```
+Cython>=0.19.2
+numpy>=1.7.1
+scipy>=0.13.2
+scikit-image>=0.9.3
+matplotlib>=1.3.1
+ipython>=3.0.0
+h5py>=2.2.0
+leveldb>=0.191
+networkx>=1.8.1
+nose>=1.3.0
+pandas>=0.12.0
+python-dateutil>=1.4,<2
+protobuf>=2.5.0
+python-gflags>=2.0
+pyyaml>=3.10
+Pillow>=2.3.0
+six>=1.1.0
+ipython[notebook]
+numpy
+matplotlib
+pandas
+p4j
+```
+Once you have installed these python modules, export your IPYTHON_ROOT to your python installation and make a Python.zip file and other exports as below:
+```
+export IPYTHON_ROOT=<your python installation>
+pushd "${IPYTHON_ROOT}" >/dev/null
+zip -r Python.zip *
+popd >/dev/null
+pushd "${IPYTHON_ROOT}/.." >/dev/null
+export PATH="${IPYTHON_ROOT}/bin:\${PATH}"
+export PYSPARK_PYTHON=${IPYTHON_ROOT}/bin/python
+export PYTHONPATH=${CAFFE_ON_SPARK}/caffe-grid/target/caffeonsparkpythonapi.zip:${SPARK_HOME}/python/lib/pyspark.zip
+export PATH=${SPARK_HOME}/bin:${IPYTHON_ROOT}/bin/:$PATH
+```
+###### Fresh python install
+Skip this step if you pointed IPYTHON_ROOT to your own installation above.
 ```
 export IPYTHON_ROOT=~/Python2.7.10 #Change this directory to install elsewhere.
 curl -O https://www.python.org/ftp/python/2.7.10/Python-2.7.10.tgz
@@ -16,23 +55,12 @@ pushd "${IPYTHON_ROOT}" >/dev/null
 curl -O https://bootstrap.pypa.io/get-pip.py
 bin/python get-pip.py
 rm get-pip.py
-bin/pip install "ipython[notebook]"
-bin/pip install numpy
-bin/pip install matplotlib
-bin/pip install pandas
-bin/pip install p4j
-zip -r Python.zip *
+bin/pip install <All dependencies listed in the first section>
 popd >/dev/null
-pushd "${IPYTHON_ROOT}/.." >/dev/null
-export PATH="${IPYTHON_ROOT}/bin:\${PATH}"
 ```
 ##### Submit Python Script
 
 ```
-export IPYTHON_ROOT=~/Python2.7.10
-export PYSPARK_PYTHON=${IPYTHON_ROOT}/bin/python
-export PYTHONPATH=${CAFFE_ON_SPARK}/caffe-grid/target/caffeonsparkpythonapi.zip:${SPARK_HOME}/python/lib/pyspark.zip
-export PATH=${SPARK_HOME}/bin:${IPYTHON_ROOT}/bin/:$PATH
 pushd ${CAFFE_ON_SPARK}/data/
 unzip ${CAFFE_ON_SPARK}/caffe-grid/target/caffeonsparkpythonapi.zip
 spark-submit  --master ${MASTER_URL}  --driver-library-path "${CAFFE_ON_SPARK}/caffe-grid/target/caffe-grid-0.1-SNAPSHOT-jar-with-dependencies.jar" \
@@ -48,10 +76,6 @@ examples/MultiClassLogisticRegression.py
 ##### Launch Python Interactive Shell
 
 ```
-export IPYTHON_ROOT=~/Python2.7.10
-export PYSPARK_PYTHON=${IPYTHON_ROOT}/bin/python
-export PYTHONPATH=${CAFFE_ON_SPARK}/caffe-grid/target/caffeonsparkpythonapi.zip:${SPARK_HOME}/python/lib/pyspark.zip
-export PATH=${SPARK_HOME}/bin:${IPYTHON_ROOT}/bin/:$PATH
 pushd ${CAFFE_ON_SPARK}/data/
 unzip ${CAFFE_ON_SPARK}/caffe-grid/target/caffeonsparkpythonapi.zip
 IPYTHON=1 pyspark  --master ${MASTER_URL}  --driver-library-path "${CAFFE_ON_SPARK}/caffe-grid/target/caffe-grid-0.1-SNAPSHOT-jar-with-dependencies.jar" \
@@ -127,10 +151,6 @@ Make sure that you ${CAFFE_ON_SPARK}/data/caffe/lenet_dataframe_train_test.proto
  
 ```
 export IPYTHON_OPTS="notebook --no-browser --ip=`hostname`"
-export IPYTHON_ROOT=~/Python2.7.10
-export PYSPARK_PYTHON=${IPYTHON_ROOT}/bin/python
-export PYTHONPATH=${CAFFE_ON_SPARK}/caffe-grid/target/caffeonsparkpythonapi.zip:${SPARK_HOME}/python/lib/pyspark.zip
-export PATH=${SPARK_HOME}/bin:${IPYTHON_ROOT}/bin/:$PATH
 pushd ${CAFFE_ON_SPARK}/data/
 unzip ${CAFFE_ON_SPARK}/caffe-grid/target/caffeonsparkpythonapi.zip
 IPYTHON=1 pyspark  --master ${MASTER_URL}  --driver-library-path "${CAFFE_ON_SPARK}/caffe-grid/target/caffe-grid-0.1-SNAPSHOT-jar-with-dependencies.jar" \
