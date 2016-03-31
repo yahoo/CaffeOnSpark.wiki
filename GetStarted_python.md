@@ -24,7 +24,7 @@ ipython[notebook]
 numpy
 matplotlib
 pandas
-p4j
+py4j
 ```
 Once you have installed these python modules, export your IPYTHON_ROOT to your python installation and make a Python.zip file and other exports as below:
 ```
@@ -33,7 +33,7 @@ pushd "${IPYTHON_ROOT}" >/dev/null
 zip -r Python.zip *
 popd >/dev/null
 pushd "${IPYTHON_ROOT}/.." >/dev/null
-export PATH="${IPYTHON_ROOT}/bin:\${PATH}"
+export PATH="${IPYTHON_ROOT}/bin:${PATH}"
 export PYSPARK_PYTHON=${IPYTHON_ROOT}/bin/python
 export PYTHONPATH=${CAFFE_ON_SPARK}/caffe-grid/target/caffeonsparkpythonapi.zip:${SPARK_HOME}/python/lib/pyspark.zip
 export PATH=${SPARK_HOME}/bin:${IPYTHON_ROOT}/bin/:$PATH
