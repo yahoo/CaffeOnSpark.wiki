@@ -22,7 +22,7 @@ Pillow>=2.3.0
 six>=1.1.0
 ipython[notebook]
 py4j
-pydot
+pydot2
 ```
 Graphviz (though not a python package) is another dependency which needs to be in your system.
 Once you have installed these python modules, export your IPYTHON_ROOT to your python installation and export as below:
