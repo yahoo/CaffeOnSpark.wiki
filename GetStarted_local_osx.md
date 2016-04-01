@@ -60,8 +60,7 @@ Comment out INFINIBAND in all cases on OSX unless you have libverbs driver for t
 ```
 export DYLD_LIBRARY_PATH=${CAFFE_ON_SPARK}/caffe-public/distribute/lib:${CAFFE_ON_SPARK}/caffe-distri/distribute/lib
 export DYLD_LIBRARY_PATH=${DYLD_LIBRARY_PATH}:/usr/local/cuda/lib:/usr/local/mkl/lib/intel64/
-export LD_LIBRARY_PATH=${CAFFE_ON_SPARK}/caffe-public/distribute/lib:${CAFFE_ON_SPARK}/caffe-distri/distribute/lib
-export LD_LIBRARY_PATH=${DYLD_LIBRARY_PATH}:/usr/local/cuda/lib:/usr/local/mkl/lib/intel64/
+export LD_LIBRARY_PATH=${DYLD_LIBRARY_PATH}
 pushd ${CAFFE_ON_SPARK}
 make buildosx
 popd
