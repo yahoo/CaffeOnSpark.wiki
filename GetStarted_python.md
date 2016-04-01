@@ -22,13 +22,12 @@ Pillow>=2.3.0
 six>=1.1.0
 ipython[notebook]
 py4j
+pydot
 ```
-Once you have installed these python modules, export your IPYTHON_ROOT to your python installation and make a Python.zip file and other exports as below:
+Graphviz (though not a python package) is another dependency which needs to be in your system.
+Once you have installed these python modules, export your IPYTHON_ROOT to your python installation and export as below:
 ```
 export IPYTHON_ROOT=<your python installation>
-pushd "${IPYTHON_ROOT}" >/dev/null
-zip -r Python.zip *
-popd >/dev/null
 export PATH="${IPYTHON_ROOT}/bin:${PATH}"
 export PYSPARK_PYTHON=${IPYTHON_ROOT}/bin/python
 export PATH=${SPARK_HOME}/bin:${IPYTHON_ROOT}/bin/:$PATH
@@ -64,7 +63,7 @@ spark-submit  --master ${MASTER_URL} \
 	      --conf spark.cores.max=${TOTAL_CORES} \
 	      --conf spark.driver.extraLibraryPath="${LD_LIBRARY_PATH}" \
 	      --conf spark.executorEnv.LD_LIBRARY_PATH="${LD_LIBRARY_PATH}" \
-	      --py-files ${CAFFE_ON_SPARK}/caffe-grid/target/caffeonsparkpythonapi.zip,${SPARK_HOME}/python/lib/pyspark.zip \
+	      --py-files ${CAFFE_ON_SPARK}/caffe-grid/target/caffeonsparkpythonapi.zip \
 	      --files ${CAFFE_ON_SPARK}/data/caffe/_caffe.so,${CAFFE_ON_SPARK}/data/lenet_memory_solver.prototxt,${CAFFE_ON_SPARK}/data/lenet_memory_train_test.prototxt \
 	      --jars "${CAFFE_ON_SPARK}/caffe-grid/target/caffe-grid-0.1-SNAPSHOT-jar-with-dependencies.jar" \
 	      --conf spark.pythonargs="-conf lenet_memory_solver.prototxt -model file:///tmp/lenet.model -features accuracy,ip1,ip2 -label label -output file:///tmp/output -devices 1 -outputFormat json -clusterSize ${SPARK_WORKER_INSTANCES}" \
@@ -81,7 +80,7 @@ IPYTHON=1 pyspark  --master ${MASTER_URL} \
 		   --conf spark.cores.max=${TOTAL_CORES} \
 		   --conf spark.driver.extraLibraryPath="${LD_LIBRARY_PATH}" \
 		   --conf spark.executorEnv.LD_LIBRARY_PATH="${LD_LIBRARY_PATH}" \
-		   --py-files ${CAFFE_ON_SPARK}/caffe-grid/target/caffeonsparkpythonapi.zip,${SPARK_HOME}/python/lib/pyspark.zip \
+		   --py-files ${CAFFE_ON_SPARK}/caffe-grid/target/caffeonsparkpythonapi.zip \
 		   --files ${CAFFE_ON_SPARK}/data/caffe/_caffe.so \
 		   --jars "${CAFFE_ON_SPARK}/caffe-grid/target/caffe-grid-0.1-SNAPSHOT-jar-with-dependencies.jar" 
 
@@ -167,7 +166,7 @@ IPYTHON=1 pyspark  --master ${MASTER_URL} \
 		   --conf spark.driver.extraLibraryPath="${LD_LIBRARY_PATH}" \
 		   --conf spark.executorEnv.LD_LIBRARY_PATH="${LD_LIBRARY_PATH}" \
 		   --conf spark.executorEnv.DYLD_LIBRARY_PATH="${LD_LIBRARY_PATH}" \
-		   --py-files ${CAFFE_ON_SPARK}/caffe-grid/target/caffeonsparkpythonapi.zip,${SPARK_HOME}/python/lib/pyspark.zip \
+		   --py-files ${CAFFE_ON_SPARK}/caffe-grid/target/caffeonsparkpythonapi.zip \
 		   --conf spark.cores.max=${TOTAL_CORES} \
 		   --files ${CAFFE_ON_SPARK}/data/caffe/_caffe.so,${CAFFE_ON_SPARK}/data/lenet_dataframe_solver.prototxt,${CAFFE_ON_SPARK}/data/lenet_dataframe_train_test.prototxt \
 		   --jars "${CAFFE_ON_SPARK}/caffe-grid/target/caffe-grid-0.1-SNAPSHOT-jar-with-dependencies.jar" 
