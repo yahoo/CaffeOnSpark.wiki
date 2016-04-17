@@ -6,14 +6,10 @@ or g2.8xlarge (4 GPUs, 32 vCPUs) [instances](https://aws.amazon.com/ec2/instance
 You could check your request status at [EC2 console](https://console.aws.amazon.com/ec2/v2/home), 
 and current spot price at https://aws.amazon.com/ec2/spot/pricing/.
 
-
-Region: Europe           | Region: Asia Pacific
--------------------------|--------------------
-`export AMI_IMAGE=ami-790c8b0a` | `export AMI_IMAGE=ami-67f83204`
-`export EC2_REGION=eu-west-1`   | `export EC2_REGION=ap-southeast-1` 
-`export EC2_ZONE=eu-west-1c`    | `export EC2_ZONE=ap-southeast-1b`
-
 ```
+export AMI_IMAGE=ami-fe59d48d
+export EC2_REGION=eu-west-1
+export EC2_ZONE=eu-west-1c
 export SPARK_WORKER_INSTANCES=2 
 export EC2_INSTANCE_TYPE=g2.2xlarge
 #export EC2_INSTANCE_TYPE=g2.8xlarge
@@ -48,7 +44,7 @@ ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -i ${EC2_PEM_FIL
 3) Train a DNN model, and test using mnist dataset located at ${CAFFE_ON_SPARK}/data
 
 
-g2.4xlarge | g2.8xlarge
+g2.2xlarge | g2.8xlarge
 -----------|-----------
 `export CORES_PER_WORKER=8` | `export CORES_PER_WORKER=32`
 `export DEVICES=1` | `export DEVICES=4`
