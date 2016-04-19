@@ -7,7 +7,7 @@ You could check your request status at [EC2 console](https://console.aws.amazon.
 and current spot price at https://aws.amazon.com/ec2/spot/pricing/.
 
 ```
-export AMI_IMAGE=ami-fe59d48d
+export AMI_IMAGE=ami-b78d01c4
 export EC2_REGION=eu-west-1
 export EC2_ZONE=eu-west-1c
 export SPARK_WORKER_INSTANCES=2 
