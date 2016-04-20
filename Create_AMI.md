@@ -113,6 +113,40 @@ source: "file:///root/CaffeOnSpark/data/cifar10_train_lmdb/"
 source: "file:///root/CaffeOnSpark/data/cifar10_test_lmdb/"
 ```
 
+11) Install ipython notebook dependencies
 
-11) Use Amazon EC2 console to create an AMI image from your instance: Actions -> Image -> Create Image.
+```
+sudo apt-get install libsqlite3-dev
+export IPYTHON_ROOT=~/Python2.7.10 #Change this directory to install elsewhere.
+curl -O https://www.python.org/ftp/python/2.7.10/Python-2.7.10.tgz
+tar -xvf Python-2.7.10.tgz
+rm Python-2.7.10.tgz
+pushd Python-2.7.10 >/dev/null
+./configure --prefix="${IPYTHON_ROOT}"
+make
+make install
+popd >/dev/null
+rm -rf Python-2.7.10
+pushd "${IPYTHON_ROOT}" >/dev/null
+curl -O https://bootstrap.pypa.io/get-pip.py
+bin/python get-pip.py
+rm get-pip.py
+echo "export PATH=~/Python2.7.10/bin/:$PATH" >> /root/.bashrc
+```
+
+Install notebook dependencies
+```
+bin/pip install numpy
+bin/pip install Cython scipy scikit-image matplotlib ipython h5py leveldb networkx nose pandas python-dateutil protobuf python-gflags pyyaml Pillow six ipython[notebook] py4j pydot2 jupyter pysqlite
+```
+
+For dataframe format, once you have generated it using: https://github.com/yahoo/CaffeOnSpark/wiki/GetStarted_python#generate-data-for-demo-notebook,
+adjust ${CAFFE_ON_SPARK}/data/lenet_memory_train_test.prototxt  to use absolute paths.
+
+```
+source: "file:///root/CaffeOnSpark/data/mnist_train_dataframe/"
+source: "file:///root/CaffeOnSpark/data/mnist_test_dataframe/"
+```
+ 
+12) Use Amazon EC2 console to create an AMI image from your instance: Actions -> Image -> Create Image.
 
