@@ -79,7 +79,7 @@ Strt one or more workers and connect them to the master via master-spark-URL.
 Go to MasterWebUI, make sure that you have the exact # of workers launched.
 ```
 export MASTER_URL=spark://$(hostname):7077
-export SPARK_WORKER_INSTANCES=2 
+export SPARK_WORKER_INSTANCES=1
 export CORES_PER_WORKER=1 
 export TOTAL_CORES=$((${CORES_PER_WORKER}*${SPARK_WORKER_INSTANCES})) 
 ${SPARK_HOME}/sbin/start-slave.sh -c $CORES_PER_WORKER -m 3G ${MASTER_URL}
@@ -97,6 +97,7 @@ rm -rf ${CAFFE_ON_SPARK}/lenet_features_result
 spark-submit --master ${MASTER_URL} \
     --files ${CAFFE_ON_SPARK}/data/lenet_memory_solver.prototxt,${CAFFE_ON_SPARK}/data/lenet_memory_train_test.prototxt \
     --conf spark.cores.max=${TOTAL_CORES} \
+    --conf spark.task.cpus=${CORES_PER_WORKER} \
     --conf spark.driver.extraLibraryPath="${LD_LIBRARY_PATH}" \
     --conf spark.executorEnv.LD_LIBRARY_PATH="${LD_LIBRARY_PATH}" \
     --class com.yahoo.ml.caffe.CaffeOnSpark  \

@@ -62,6 +62,7 @@ spark-submit  --master ${MASTER_URL} \
 	      --driver-library-path "${CAFFE_ON_SPARK}/caffe-grid/target/caffe-grid-0.1-SNAPSHOT-jar-with-dependencies.jar" \
 	      --driver-class-path "${CAFFE_ON_SPARK}/caffe-grid/target/caffe-grid-0.1-SNAPSHOT-jar-with-dependencies.jar" \
 	      --conf spark.cores.max=${TOTAL_CORES} \
+	      --conf spark.task.cpus=${CORES_PER_WORKER} \
 	      --conf spark.driver.extraLibraryPath="${LD_LIBRARY_PATH}" \
 	      --conf spark.executorEnv.LD_LIBRARY_PATH="${LD_LIBRARY_PATH}" \
 	      --py-files ${CAFFE_ON_SPARK}/caffe-grid/target/caffeonsparkpythonapi.zip,${SPARK_HOME}/python/lib/pyspark.zip \
@@ -129,27 +130,25 @@ This step is required, only if you want to run the sample notebook given with th
 demo notebook.
 ```
 rm -rf ${CAFFE_ON_SPARK}/data/mnist_train_dataframe
-spark-submit --master ${MASTER_URL} \
-             --conf spark.cores.max=${TOTAL_CORES} \
+spark-submit --master local[1] \
              --conf spark.driver.extraLibraryPath="${LD_LIBRARY_PATH}" \
              --conf spark.executorEnv.LD_LIBRARY_PATH="${LD_LIBRARY_PATH}" \
              --class com.yahoo.ml.caffe.tools.LMDB2DataFrame \
              ${CAFFE_ON_SPARK}/caffe-grid/target/caffe-grid-0.1-SNAPSHOT-jar-with-dependencies.jar \
              -imageRoot file:${CAFFE_ON_SPARK}/data/mnist_train_lmdb \
-             -lmdb_partitions 10 \
+             -lmdb_partitions ${TOTAL_CORES} \
              -outputFormat parquet \
              -output file:${CAFFE_ON_SPARK}/data/mnist_train_dataframe
 
 
 rm -rf ${CAFFE_ON_SPARK}/data/mnist_test_dataframe
-spark-submit --master ${MASTER_URL} \
-             --conf spark.cores.max=${TOTAL_CORES} \
+spark-submit --master local[1] \
              --conf spark.driver.extraLibraryPath="${LD_LIBRARY_PATH}" \
              --conf spark.executorEnv.LD_LIBRARY_PATH="${LD_LIBRARY_PATH}" \
              --class com.yahoo.ml.caffe.tools.LMDB2DataFrame \
              ${CAFFE_ON_SPARK}/caffe-grid/target/caffe-grid-0.1-SNAPSHOT-jar-with-dependencies.jar \
              -imageRoot file:${CAFFE_ON_SPARK}/data/mnist_test_lmdb \
-             -lmdb_partitions 10 \
+             -lmdb_partitions ${TOTAL_CORES} \
              -outputFormat parquet \
              -output file:${CAFFE_ON_SPARK}/data/mnist_test_dataframe
 ```
@@ -169,6 +168,7 @@ IPYTHON=1 pyspark  --master ${MASTER_URL} \
 		   --conf spark.executorEnv.DYLD_LIBRARY_PATH="${LD_LIBRARY_PATH}" \
 		   --py-files ${CAFFE_ON_SPARK}/caffe-grid/target/caffeonsparkpythonapi.zip,${SPARK_HOME}/python/lib/pyspark.zip \
 		   --conf spark.cores.max=${TOTAL_CORES} \
+		   --conf spark.task.cpus=${CORES_PER_WORKER} \
 		   --files ${CAFFE_ON_SPARK}/data/caffe/_caffe.so,${CAFFE_ON_SPARK}/data/lenet_dataframe_solver.prototxt,${CAFFE_ON_SPARK}/data/lenet_dataframe_train_test.prototxt \
 		   --jars "${CAFFE_ON_SPARK}/caffe-grid/target/caffe-grid-0.1-SNAPSHOT-jar-with-dependencies.jar" 
 

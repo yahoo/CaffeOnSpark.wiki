@@ -7,7 +7,7 @@ You could check your request status at [EC2 console](https://console.aws.amazon.
 and current spot price at https://aws.amazon.com/ec2/spot/pricing/.
 
 ```
-export AMI_IMAGE=ami-fe59d48d
+export AMI_IMAGE=ami-5ff7782c
 export EC2_REGION=eu-west-1
 export EC2_ZONE=eu-west-1c
 export SPARK_WORKER_INSTANCES=2 
@@ -52,16 +52,17 @@ g2.2xlarge | g2.8xlarge
 ```
 export SPARK_WORKER_INSTANCES=2 
 export TOTAL_CORES=$((${CORES_PER_WORKER}*${SPARK_WORKER_INSTANCES}))
+export MASTER_URL=spark://$(hostname):7077
 
 source ~/.bashrc
-export PATH=${PATH}:${HADOOP_HOME}/bin:${SPARK_HOME}/bin
 pushd ${CAFFE_ON_SPARK}/data
 
 hadoop fs -rm -r -f /mnist.model 
 hadoop fs -rm -r -f /mnist_features_result
-spark-submit --master spark://$(hostname):7077 \
+spark-submit --master ${MASTER_URL} \
     --files lenet_memory_train_test.prototxt,lenet_memory_solver.prototxt \
     --conf spark.cores.max=${TOTAL_CORES} \
+    --conf spark.task.cpus=${CORES_PER_WORKER} \
     --conf spark.driver.extraLibraryPath="${LD_LIBRARY_PATH}" \
     --conf spark.executorEnv.LD_LIBRARY_PATH="${LD_LIBRARY_PATH}" \
     --class com.yahoo.ml.caffe.CaffeOnSpark  \
@@ -101,9 +102,10 @@ The feature result file should look like:
 You could run a similar steps for cifar10 datasets.
 ```
 hadoop fs -rm -f /cifar10.model.h5 /cifar10_features_result
-spark-submit --master spark://$(hostname):7077 \
+spark-submit --master ${MASTER_URL} \
     --files cifar10_quick_solver.prototxt,cifar10_quick_train_test.prototxt,mean.binaryproto \
     --conf spark.cores.max=${TOTAL_CORES} \
+    --conf spark.task.cpus=${CORES_PER_WORKER} \
     --conf spark.driver.extraLibraryPath="${LD_LIBRARY_PATH}" \
     --conf spark.executorEnv.LD_LIBRARY_PATH="${LD_LIBRARY_PATH}" \
     --class com.yahoo.ml.caffe.CaffeOnSpark  \
@@ -115,9 +117,60 @@ spark-submit --master spark://$(hostname):7077 \
         -devices ${DEVICES} \
 	-connection ethernet \
         -model /cifar10.model.h5 \
-	-output /cifar10_features_result
+	-output /cifar10_test_result
 hadoop fs -ls /cifar10.model.h5
-hadoop fs -cat /cifar10_features_result
+hadoop fs -cat /cifar10_test_result
+```
+
+Here are the sample steps for database based training.
+```
+pushd ${CAFFE_ON_SPARK}/data
+
+hadoop fs -rm -r -f ${CAFFE_ON_SPARK}/data/mnist_train_dataframe
+spark-submit --master ${MASTER_URL} \
+	     --conf spark.cores.max=${TOTAL_CORES} \
+             --conf spark.driver.extraLibraryPath="${LD_LIBRARY_PATH}" \
+             --conf spark.executorEnv.LD_LIBRARY_PATH="${LD_LIBRARY_PATH}" \
+             --class com.yahoo.ml.caffe.tools.LMDB2DataFrame \
+             ${CAFFE_ON_SPARK}/caffe-grid/target/caffe-grid-0.1-SNAPSHOT-jar-with-dependencies.jar \
+             -imageRoot file:${CAFFE_ON_SPARK}/data/mnist_train_lmdb \
+             -lmdb_partitions ${TOTAL_CORES} \
+             -outputFormat parquet \
+             -output ${CAFFE_ON_SPARK}/data/mnist_train_dataframe
+
+
+hadoop fs -rm -r -f ${CAFFE_ON_SPARK}/data/mnist_test_dataframe
+spark-submit --master ${MASTER_URL} \
+	     --conf spark.cores.max=${TOTAL_CORES} \
+             --conf spark.driver.extraLibraryPath="${LD_LIBRARY_PATH}" \
+             --conf spark.executorEnv.LD_LIBRARY_PATH="${LD_LIBRARY_PATH}" \
+             --class com.yahoo.ml.caffe.tools.LMDB2DataFrame \
+             ${CAFFE_ON_SPARK}/caffe-grid/target/caffe-grid-0.1-SNAPSHOT-jar-with-dependencies.jar \
+             -imageRoot file:${CAFFE_ON_SPARK}/data/mnist_test_lmdb \
+             -lmdb_partitions ${TOTAL_CORES} \
+             -outputFormat parquet \
+             -output ${CAFFE_ON_SPARK}/data/mnist_test_dataframe
+
+hadoop fs -rm -r -f /mnist_df.model 
+hadoop fs -rm -r -f /mnist_test_result_df
+spark-submit --master spark://$(hostname):7077 \
+    --files lenet_dataframe_train_test.prototxt,lenet_dataframe_solver.prototxt \
+    --conf spark.cores.max=${TOTAL_CORES} \
+    --conf spark.task.cpus=${CORES_PER_WORKER} \
+    --conf spark.driver.extraLibraryPath="${LD_LIBRARY_PATH}" \
+    --conf spark.executorEnv.LD_LIBRARY_PATH="${LD_LIBRARY_PATH}" \
+    --class com.yahoo.ml.caffe.CaffeOnSpark  \
+    ${CAFFE_ON_SPARK}/caffe-grid/target/caffe-grid-0.1-SNAPSHOT-jar-with-dependencies.jar \
+        -train \
+        -test \
+        -conf lenet_dataframe_solver.prototxt \
+	-clusterSize ${SPARK_WORKER_INSTANCES} \
+        -devices ${DEVICES} \
+	-connection ethernet \
+        -model /mnist_df.model \
+	-output /mnist_test_result_df
+hadoop fs -ls /mnist_df*
+hadoop fs -cat /mnist_test_result_df
 ```
 
 4) Destroy EC2 clusters
