@@ -92,7 +92,7 @@ If you have Infiniband interface, please use "-connection infiniband" instead.
 export SPARK_WORKER_INSTANCES=2 
 export DEVICES=1
 hadoop fs -rm -f hdfs:///mnist.model
-hadoop fs -rm -r -f ${CAFFE_ON_SPARK}/mnist_features_result
+hadoop fs -rm -r -f hdfs:///mnist_features_result
 spark-submit --master yarn --deploy-mode cluster \
     --num-executors ${SPARK_WORKER_INSTANCES} \
     --files ${CAFFE_ON_SPARK}/data/lenet_memory_solver.prototxt,${CAFFE_ON_SPARK}/data/lenet_memory_train_test.prototxt \
@@ -138,7 +138,7 @@ You could run a similar steps for cifar10 datasets.
 export SPARK_WORKER_INSTANCES=2 
 export DEVICES=1
 hadoop fs -rm -f hdfs:///cifar10.model.h5
-hadoop fs -rm -r -f ${CAFFE_ON_SPARK}/cifar10_features_result
+hadoop fs -rm -r -f hdfs:///cifar10_features_result
 spark-submit --master yarn --deploy-mode cluster \
     --num-executors ${SPARK_WORKER_INSTANCES} \
     --files ${CAFFE_ON_SPARK}/data/cifar10_quick_solver.prototxt,${CAFFE_ON_SPARK}/data/cifar10_quick_train_test.prototxt,${CAFFE_ON_SPARK}/data/mean.binaryproto \
