@@ -7,7 +7,7 @@ You could check your request status at [EC2 console](https://console.aws.amazon.
 and current spot price at https://aws.amazon.com/ec2/spot/pricing/.
 
 ```
-export AMI_IMAGE=ami-5ff7782c
+export AMI_IMAGE=ami-d9b3c1aa
 export EC2_REGION=eu-west-1
 export EC2_ZONE=eu-west-1c
 export SPARK_WORKER_INSTANCES=2 
@@ -67,7 +67,7 @@ spark-submit --master ${MASTER_URL} \
     --conf spark.executorEnv.LD_LIBRARY_PATH="${LD_LIBRARY_PATH}" \
     --class com.yahoo.ml.caffe.CaffeOnSpark  \
     ${CAFFE_ON_SPARK}/caffe-grid/target/caffe-grid-0.1-SNAPSHOT-jar-with-dependencies.jar \
-        -train \
+        -train -persistent \
         -features accuracy,loss -label label \
         -conf lenet_memory_solver.prototxt \
 	-clusterSize ${SPARK_WORKER_INSTANCES} \
@@ -110,7 +110,7 @@ spark-submit --master ${MASTER_URL} \
     --conf spark.executorEnv.LD_LIBRARY_PATH="${LD_LIBRARY_PATH}" \
     --class com.yahoo.ml.caffe.CaffeOnSpark  \
     ${CAFFE_ON_SPARK}/caffe-grid/target/caffe-grid-0.1-SNAPSHOT-jar-with-dependencies.jar \
-        -train \
+        -train -persistent \
         -test \
         -conf cifar10_quick_solver.prototxt \
 	-clusterSize ${SPARK_WORKER_INSTANCES} \
@@ -161,7 +161,7 @@ spark-submit --master spark://$(hostname):7077 \
     --conf spark.executorEnv.LD_LIBRARY_PATH="${LD_LIBRARY_PATH}" \
     --class com.yahoo.ml.caffe.CaffeOnSpark  \
     ${CAFFE_ON_SPARK}/caffe-grid/target/caffe-grid-0.1-SNAPSHOT-jar-with-dependencies.jar \
-        -train \
+        -train -persistent \
         -test \
         -conf lenet_dataframe_solver.prototxt \
 	-clusterSize ${SPARK_WORKER_INSTANCES} \
