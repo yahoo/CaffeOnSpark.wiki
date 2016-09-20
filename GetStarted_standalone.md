@@ -1,4 +1,4 @@
-# Running CaffeOnSpark Locally
+# Running CaffeOnSpark in Standalone Spark Clusters
 
 1) Clone CaffeOnSpark code.
 
