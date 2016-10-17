@@ -3,6 +3,7 @@
 * Get Started guides
  * [Start CaffeOnSpark on Amazon EC2](GetStarted_EC2) using a pre-built Amazon machine image (AMI). 
  * [Start CaffeOnSpark on a Hadoop YARN cluster](GetStarted_yarn), which could run executors on 1 or multiple nodes. 
+   * [use openstack swift storage](GetStarted_yarn_object_storage) 
  * [Start CaffeOnSpark on a Spark standalone cluster](GetStarted_standalone) 
    * Mac OSX [use these steps](GetStarted_standalone_osx) 
 * References
